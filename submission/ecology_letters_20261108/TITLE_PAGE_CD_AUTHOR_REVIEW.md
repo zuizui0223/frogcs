@@ -1,6 +1,6 @@
 # Ecology Letters — C macro observation → D food-web mechanisms (author review)
 
-**Title:** Predator timing can reverse the effect of vegetation on offspring in food webs consistent with frog calling patterns
+**Title:** Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns
 
 **Article type:** Letter
 
@@ -12,9 +12,9 @@
 
 **Corresponding author name, postal address, telephone, fax if applicable and email:** [VERIFY]
 
-**Abstract:** 141 words
+**Abstract:** 136 words
 
-**Scientific body:** 4,273 words (Introduction–Conclusion, headings included; final source QA to confirm)
+**Scientific body:** 4,515 words (Introduction–Conclusion, headings included; final source QA to confirm)
 
 **Main figures:** 3 (primary five-predictor acoustic Figure 1; original vegetation mechanisms Figure 2; source-backed rate/development Figure 3)
 
