@@ -37,3 +37,7 @@
 **Only after author ownership/licensing assessment:** assemble archive with `README`, `CODE`, `DATA`, `DERIVED`, `METADATA`, license notices and original/provider DOI citations; verify each record's file list, accessible private-for-review URL and actual DOI(s). Reinsert the real DOI in the main Word data-accessibility statement and title page, confirm all-author consent, and review the Research Exchange proof before clicking Submit.
 
 **Scientific freeze:** All new files here are documentation/QA; the ecological model results, source signatures, negative field comparisons and November 9 exploratory sensitivity remain unchanged.
+
+## November 28 update — current source scope
+
+The latest paper is no longer the 9 November three-figure/eight-supplementary-figure snapshot. The current primary SDM omits flooded vegetation as a predictor; Figure 1 has changed, and SI includes 12 figures. The source-existence/hash auditor now inventories additional November 11 wetland covariates, forest-trait summaries, independent larval-count summaries, original selected-model replay and reverse-predation pulse outputs, and their scripts. The older PR #189 model-only candidate must be refreshed against the actual latest source before external deposit; its previously generated artifact is not the current full paper's reproducibility archive. No permission to redistribute the added location-linked field covariates is inferred. No new DOI, external repository or public data release is represented as complete.
