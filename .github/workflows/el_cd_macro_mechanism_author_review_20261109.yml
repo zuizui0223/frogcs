@@ -17,6 +17,7 @@ on:
       - 'submission/ecology_letters_20261108/CLAIM_EVIDENCE_REVIEWER_CHECKLIST_20261109.md'
       - 'submission/ecology_letters_20261108/DATA_CODE_DOI_ARCHIVE_PREFLIGHT_20261109.md'
       - 'submission/ecology_letters_20261108/audit_el_archive_inputs.py'
+      - 'submission/ecology_letters_20261108/audit_november11_results.py'
       - '.github/workflows/el_cd_macro_mechanism_author_review_20261109.yml'
   workflow_dispatch:
 
@@ -55,6 +56,10 @@ jobs:
         run: |
           python -u submission/ecology_letters_20261108/audit_el_archive_inputs.py \
             --out submission/ecology_letters_20261108/_cd_review_bundle/DOI_ARCHIVE_INPUT_AVAILABILITY_RECEIPT.json
+      - name: Independent arithmetic audit of archived November 11 source-level results
+        run: |
+          python -u submission/ecology_letters_20261108/audit_november11_results.py \
+            --out submission/ecology_letters_20261108/_cd_review_bundle/NOVEMBER11_SOURCE_REAGGREGATION_QA.json
       - name: Verify two biological contributions, not tadpole births from calls
         run: |
           python - <<'PY'
@@ -81,6 +86,11 @@ jobs:
           assert not depo['third_party_redistribution_cleared'] and not depo['journal_review_access_verified']
           assert (root/'_cd_review_bundle/CLAIM_EVIDENCE_REVIEWER_CHECKLIST_20261109.md').is_file()
           assert (root/'_cd_review_bundle/DATA_CODE_DOI_ARCHIVE_PREFLIGHT_20261109.md').is_file()
+          new=json.loads((root/'_cd_review_bundle/NOVEMBER11_SOURCE_REAGGREGATION_QA.json').read_text())
+          assert new['status']=='EL_NEW_SOURCE_REAGGREGATION_QA_PASS'
+          assert new['scenario_reaggregation']['two_sign_selected_draws']==1925
+          assert new['scenario_reaggregation']['reverse_pulse_pairs']==81920
+          assert new['scientific_simulations_rerun']==0 and not new['raw_observation_refit_performed']
           assert a['primary_figure_1_and_original_figure_2_match_source']
           assert a['original_R4_supplementary_figure_bytes_unchanged']
           assert a['field_followup_reported_in_main_and_S22a'] and not a['tadpole_birth_directly_observed_from_calls']
