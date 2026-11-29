@@ -3,9 +3,11 @@ Reads frozen INBO/USGS outputs, checks historical signed C coefficients,
 and plots already-audited model numeric summaries. Never infer mechanism from calls.
 """
 from pathlib import Path
+import hashlib
 import json
 import shutil
 import numpy as np
+import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -105,6 +107,75 @@ def figure1(out):
     fig.savefig(out/"Figure1_BC_StageAndContinentalContext_EDITORIAL.png",dpi=210,bbox_inches="tight")
     plt.close(fig)
 
+def figure2(out):
+    """Redraw the four original panels from their archived paired bootstrap table."""
+    source = ROOT / "research/results/submission_frozen_sources_20261106/R3/paired_2x2_source_background_95MC.csv"
+    req(hashlib.sha256(source.read_bytes()).hexdigest() ==
+        "b9ed586fa722587bf2c38b847a4584b94a3a23ce51bd5d355c82e3938e717588",
+        "Frozen 256-web bootstrap source differs from the submission archive")
+    table = pd.read_csv(source, dtype={"context": str})
+    rows = table.set_index(["metric", "contrast", "context"], verify_integrity=True)
+    req(len(rows) == 480, "Incomplete paired bootstrap table")
+
+    schedules = ["Late / short\nodonates 40 d", "Late / short\nodonates 60 d",
+                 "Early / long\nodonates 60 d", "Pooled"]
+    arms = [("00", "Neither function", "#525761", "o"),
+            ("10", "Frog refuge", "#0072B2", "s"),
+            ("01", "Odonate feeding support", "#D55E00", "^"),
+            ("11", "Both functions", "#008369", "D")]
+    keys = ("0", "1", "2", "pooled")
+
+    def draw(ax, metric, contrast, contexts, *, offset=0, scale=1, **kwargs):
+        selected = rows.loc[[(metric, contrast, context) for context in contexts]]
+        req(selected["n_source_backgrounds"].eq(256).all(),
+            "Plotted interval must resample all 256 food webs")
+        values = selected[["mean", "ci95_low", "ci95_high"]].to_numpy() * scale
+        mean, lower, upper = values.T
+        ax.errorbar(np.arange(len(contexts)) + offset, mean,
+                    yerr=np.vstack((mean - lower, upper - mean)), capsize=3,
+                    linestyle="none", markersize=5, linewidth=1.2, **kwargs)
+
+    style()
+    fig, axes = plt.subplots(2, 2, figsize=(12.2, 7.9))
+    fig.subplots_adjust(left=.085, right=.985, bottom=.16, top=.84, wspace=.20, hspace=.39)
+    a, b, c, d = axes.flat
+    for i, (arm, label, color, marker) in enumerate(arms):
+        draw(a, "accepted", "arm_rate_" + arm, keys, offset=.16 * (i - 1.5),
+             scale=100, marker=marker, color=color, label=label)
+    for arm, offset in [("00", -.095), ("11", .095)]:
+        _, _, color, marker = next(item for item in arms if item[0] == arm)
+        draw(c, "D_F_hazard_share_V1_S2_D2", "arm_rate_" + arm, keys[:3],
+             offset=offset, scale=100, color=color, marker=marker)
+    draw(b, "accepted", "factorial_synergy", keys, scale=100, color="#2C5064", marker="o")
+    draw(d, "mean_log_F_B", "both_minus_neither", keys, color="#2C5064", marker="o")
+
+    titles = ["A   Compatibility across vegetation treatments", "B   Interaction between vegetation functions",
+              "C   Odonate share of seasonal predation hazard", "D   Net effect on aquatic frog abundance"]
+    ylabels = ["Model scenarios matching all four signs (%)", "Nonadditive effect (percentage points)",
+               "Share of per-frog hazard (%)", "Change in mean log frog cohort (both − neither)"]
+    for ax, title, ylabel in zip(axes.flat, titles, ylabels):
+        count = 3 if ax is c else 4
+        ax.set_xticks(range(count), schedules[:count], fontsize=9)
+        ax.set_xlim(-.48, count - .52)
+        ax.set_title(title, loc="left", weight="bold", pad=8)
+        ax.set_ylabel(ylabel)
+        ax.grid(axis="y", alpha=.18)
+        ax.set_axisbelow(True)
+    for ax in (b, d):
+        ax.axhline(0, color="0.42", linewidth=1)
+    a.set_ylim(-1, 29)
+    c.set_ylim(0, 100)
+    handles, labels = a.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.5,.969), ncol=4, frameon=False)
+    fig.suptitle("Vegetation functions, predator schedules and frog cohorts", fontsize=13, weight="bold", y=.989)
+    fig.text(.085, .061, "Schedules give salamander arrival / aquatic duration, followed by odonate aquatic duration. "
+             "Frog and odonate arrival were fixed at day 20.", fontsize=9)
+    fig.text(.085, .030, "Points show means across 256 model food webs. Bars show 95% paired bootstrap intervals. "
+             "Panel C uses vegetation present and both predator supplies high.", fontsize=9)
+    fig.savefig(out / "Figure2_VegetationAndPredatorHazards_EDITORIAL.png", dpi=210, bbox_inches="tight")
+    plt.close(fig)
+
+
 def figure3(out):
     style()
     for f,val in [(P1,"124"),(G8,"2.705"),(G11,"2.754")]:
@@ -115,16 +186,18 @@ def figure3(out):
     y=np.array([2.705,2.754])
     low=np.array([2.021,2.083]);high=np.array([3.410,3.434])
     ax.errorbar(x,y,yerr=np.vstack([y-low,high-y]),fmt="o",capsize=4,ms=8)
-    ax.set_xticks(x,["G8: first 256", "G11: disjoint 256"])
+    ax.set_xticks(x,["First 256 food webs", "Second 256 food webs"])
+    ax.set_xlim(-.30, 1.30)
     ax.set_ylabel("Change in four-sign compatibility (percentage points)")
     ax.axhline(0,color="0.45",linewidth=1)
     ax.set_ylim(-1,5);ax.set_title("A   Vegetation increases pattern compatibility",loc="left",weight="bold")
     ax=axes[0,1]
     y=np.array([-.04030,-.04125]);low=np.array([-.04918,-.05018]);hi=np.array([-.03109,-.03202])
     ax.errorbar(x,y,yerr=np.vstack([y-low,hi-y]),fmt="o",capsize=4,ms=8)
-    ax.set_xticks(x,["G8: first 256", "G11: disjoint 256"])
+    ax.set_xticks(x,["First 256 food webs", "Second 256 food webs"])
+    ax.set_xlim(-.30, 1.30)
     ax.axhline(0,color="0.45",linewidth=1)
-    ax.set_ylabel("Mean model log frog-cohort change")
+    ax.set_ylabel("Change in mean log aquatic frog cohort")
     ax.set_ylim(-.065,.015)
     ax.set_title("B   The same intervention decreases abundance",loc="left",weight="bold")
     ax=axes[1,0]
@@ -134,31 +207,30 @@ def figure3(out):
     hi=np.array([-.1464,-.1463,.0317,.1560])
     ax.errorbar(range(4),y,yerr=np.vstack((y-low,hi-y)),fmt="o",capsize=3,ms=7)
     ax.axhline(0,color="0.45",lw=1);ax.set_xticks(range(4),groups,rotation=18)
-    ax.set_ylabel("Both vegetation functions ON−OFF (model log cohorts)")
+    ax.set_ylabel("Change in mean log aquatic frog cohort (both − neither)")
     ax.set_title("C   Salamander arrival × aquatic duration reverses benefit",loc="left",weight="bold")
     ax=axes[1,1]
     y=np.array([13.28,10.94,9.38,2.34])
     ax.bar(range(4),y,alpha=.75)
     ax.set_xticks(range(4),groups,rotation=18)
-    ax.set_ylabel("ON−OFF four-sign compatibility (percentage points)")
+    ax.set_ylabel("Change in four-sign compatibility (percentage points)")
     ax.set_ylim(0,16)
     ax.set_title("D   Largest benefit yields smallest signature gain",loc="left",weight="bold")
-    ax.text(.02,.94,"P1: 124/256 source backgrounds flipped loss→benefit;\nno reverse flips (post-hoc decomposition).",
+    ax.text(.02,.94,"Late/short to early/long: 124 of 256 webs switched from\nloss to benefit. None switched from benefit to loss.",
             transform=ax.transAxes,va="top",fontsize=8,bbox={"facecolor":"white","alpha":.8,"edgecolor":"none"})
-    fig.suptitle("Across-rate replication and developmental contingency within original food-web simulations",
+    fig.suptitle("Effects of vegetation across food webs and salamander schedules",
                  y=1.02,fontsize=12,weight="bold")
     fig.savefig(out/"Figure3_D_RateAndDevelopment_EDITORIAL.png",dpi=210,bbox_inches="tight")
     plt.close(fig)
 
 def main(out):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    figure1(out);figure3(out)
+    figure1(out);figure2(out);figure3(out)
     # Original figures preserved byte-identically for source comparison.
     shutil.copyfile(BASE/"Figure2_InteractionSignature_VsFrogAbundance.png",
                     out/"Figure2_D_OriginalVegetationMechanism_AUDITED.png")
     shutil.copyfile(BASE/"Figure4_GenuineFinitePopulation_R4.png",
                     out/"Supplementary_Figure_S5_OriginalR4_AUDITED.png")
-    import hashlib
     receipt={
         "status":"BCD_EDITORIAL_FIGURES_SOURCE_BACKED_NO_NEW_ANALYSIS",
         "source_stage_B":"original INBO 93-site/245-year and USGS 64-site/13-species source data",

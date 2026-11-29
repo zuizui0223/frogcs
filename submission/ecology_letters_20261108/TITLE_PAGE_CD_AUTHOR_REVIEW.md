@@ -1,10 +1,10 @@
-# Ecology Letters — C macro observation → D food-web mechanisms (author review)
+# Ecology Letters title page
 
-**Title:** Food webs that reproduce frog–predator association signs need not benefit frogs
+**Title:** Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns
 
 **Article type:** Letter
 
-**Running title:** Food-web patterns versus frog benefit (37 characters)
+**Running title:** Predator timing and tadpole survival (36 characters)
 
 **Authors and approved order:** [VERIFY ALL NAMES]
 
@@ -12,17 +12,19 @@
 
 **Corresponding author name, postal address, telephone, fax if applicable and email:** [VERIFY]
 
-**Abstract:** 144 words
+**Abstract:** 147 words
 
-**Scientific body:** 3,187 words (Introduction–Conclusion, headings included; final source QA to confirm)
+**Scientific body:** 4,499 words (Introduction through Conclusion, including subsection headings)
 
-**Main figures:** 3 (original continental acoustic Figure 1; original vegetation mechanisms Figure 2; source-backed rate/development Figure 3)
+**Main figures:** 3
 
 **Main tables:** 0
 
-**Supplementary Methods:** S1–S22; supporting acoustic→larval detection evidence in S20/S22; R4 in S6 and Figure S5; R5 in S21
+**Text boxes:** 0
 
-**References:** [VERIFY FINAL WORD FILE COUNT AND SOURCE DOI DETAILS]
+**Supporting Information:** Supplementary Methods S1–S22 and 12 supplementary figures
+
+**References:** 39 (main text and Supporting Information combined)
 
 **Keywords:** amphibian calling; caudate guild; dragonfly larvae; conditional associations; ontogeny; vegetation refuge; stage-structured food webs; finite-population persistence
 
@@ -30,4 +32,4 @@
 
 **Data and code availability:** [INSERT REAL EXTERNAL PROJECT ARCHIVAL DOI AND REVIEWER ACCESS AFTER RIGHTS-CLEARED DEPOSIT]
 
-**Status:** AUTHOR REVIEW ONLY. No coauthor approval, archival DOI, or publisher submission represented.
+**Status:** Prepared for author review. Submission awaits author approval and verified archive access.
