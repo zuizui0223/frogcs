@@ -81,7 +81,7 @@ def make_main(main: str, refs: str) -> str:
     access = (
         "## Data and code availability — ACTION REQUIRED BEFORE SUBMISSION\n\n"
         "The primary NAAMP data release is DOI:10.5066/F7G44NG0; the independent "
-        "USGS G18 source is DOI:10.5066/P9T71JCO. Project-specific derived "
+        "USGS amphibian survey is DOI:10.5066/P9T71JCO. Project-specific derived "
         "data, code, model outputs and metadata require a permanent, accessible "
         "archive. **[INSERT VERIFIED STUDY ARCHIVAL DOI AND RIGHTS-CLEARED "
         "FILE MANIFEST BEFORE JOURNAL UPLOAD]**. A public GitHub branch and "
@@ -89,9 +89,9 @@ def make_main(main: str, refs: str) -> str:
     )
     return main + "\n\n" + access + "\n## References\n\n" + entries + "\n\n" + usgs + "\n"
 
-def to_docx(md: Path, dest: Path) -> None:
+def to_docx(md: Path, dest: Path, *, parse_latex: bool = False) -> None:
     subprocess.run(
-        ["pandoc", str(md), "--resource-path", str(md.parent.resolve()) + os.pathsep + str(ROOT), "--from=markdown", "--to=docx",
+        ["pandoc", str(md), "--resource-path", str(md.parent.resolve()) + os.pathsep + str(ROOT), "--from=" + ("markdown+tex_math_single_backslash" if parse_latex else "markdown"), "--to=docx",
          "--standalone", "--output", str(dest)],
         cwd=ROOT, check=True,
     )

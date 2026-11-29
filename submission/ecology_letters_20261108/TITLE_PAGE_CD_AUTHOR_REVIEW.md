@@ -1,4 +1,4 @@
-# Ecology Letters — C macro observation → D food-web mechanisms (author review)
+# Ecology Letters title page
 
 **Title:** Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns
 
@@ -12,17 +12,19 @@
 
 **Corresponding author name, postal address, telephone, fax if applicable and email:** [VERIFY]
 
-**Abstract:** 136 words
+**Abstract:** 147 words
 
-**Scientific body:** 4,515 words (Introduction–Conclusion, headings included; final source QA to confirm)
+**Scientific body:** 4,499 words (Introduction through Conclusion, including subsection headings)
 
-**Main figures:** 3 (primary five-predictor acoustic Figure 1; original vegetation mechanisms Figure 2; source-backed rate/development Figure 3)
+**Main figures:** 3
 
 **Main tables:** 0
 
-**Supplementary Methods:** S1–S22; supporting acoustic→larval detection evidence in S20/S22; R4 in S6 and Figure S5; R5 in S21
+**Text boxes:** 0
 
-**References:** 39 (38 independently sourced papers/data entries cited in main text or SI, plus the separately appended original USGS data release)
+**Supporting Information:** Supplementary Methods S1–S22 and 12 supplementary figures
+
+**References:** 39 (main text and Supporting Information combined)
 
 **Keywords:** amphibian calling; caudate guild; dragonfly larvae; conditional associations; ontogeny; vegetation refuge; stage-structured food webs; finite-population persistence
 
@@ -30,4 +32,4 @@
 
 **Data and code availability:** [INSERT REAL EXTERNAL PROJECT ARCHIVAL DOI AND REVIEWER ACCESS AFTER RIGHTS-CLEARED DEPOSIT]
 
-**Status:** AUTHOR REVIEW ONLY. No coauthor approval, archival DOI, or publisher submission represented.
+**Status:** Prepared for author review. Submission awaits author approval and verified archive access.

@@ -4,6 +4,8 @@ import hashlib, json, re, shutil, sys
 from pathlib import Path
 
 from build_editorial_bundle import make_main, to_docx
+from build_supplement_word import ARCHIVE_URL, MARKDOWN_LINK, build_supplement_word
+from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 PREP = ROOT / "submission/ecology_letters_20261108"
@@ -35,13 +37,17 @@ def verify() -> tuple[str, str, str, int, int]:
     body = main.split("## Introduction\n",1)[1].split("## Figure legends",1)[0]
     aw, mw = len(abs_text.split()), len(body.split())
     assert 0 < aw <= 150 and 3000 <= mw <= 5000, (aw,mw)
-    assert all(term in abs_text for term in ("2.71 and 2.75", "0.040 and 0.041", "exploratory 40-day tadpole delay", "relative predator–prey developmental timing"))
+    assert all(term in abs_text for term in ("2.71 and 2.75", "0.040 and 0.041", "exploratory 40-day tadpole delay", "predator–prey developmental timing", "uniform sampling", "target-group sampling", "interval included zero"))
     assert "models motivated by continental calling patterns" in main.splitlines()[0]
-    assert "### Exploratory seasonal carryover mechanisms" in main
+    assert "### Exploratory seasonal carryover mechanisms" not in main
+    assert "### Two routes from one larval season to the next" not in main
+    assert "S15a" in main.split("## Discussion", 1)[1]
+    assert "### S5a. Cohort carryover" in si and "### S15a. Predation on emerging" in si
+    assert not re.search(r"\b(?:G\d+[a-z]?|P1|R[1-5]|cover_SF|support_DF|canonical IDs|source-background|context [0-2])\b", main, re.I)
     # All submission-section headings must describe the finding, not internal run IDs.
     assert main.count("### Frog-calling associations vary with caudates and vegetation") == 1
     assert main.count("### Salamander development reverses the demographic effect of vegetation") == 1
-    assert main.count("### Rate-wide evaluation and independent structural replication") == 1
+    assert main.count("### Vegetation effects across rates and distinct sets of food webs") == 1
     assert "## Figure legends" in main and "## Figure captions and submission layout" not in main
     assert not re.search(r"(?m)^###\s+(?:[A-Z]\d?\.|G\d|R\d|P\d)",main)
     assert "## Evidence, reproducibility and status" not in main
@@ -95,6 +101,43 @@ def verify() -> tuple[str, str, str, int, int]:
     assert "**References:** 39" in TITLE.read_text(encoding="utf-8")
     return main, si, refs, aw, mw
 
+def insert_main_figures(docx_path: Path, figures: list[Path]) -> None:
+    """Keep each figure with its legend in the standalone author-review Word file."""
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Inches, Pt, RGBColor
+    from PIL import Image
+
+    doc = Document(docx_path)
+    doc.core_properties.title = doc.paragraphs[0].text
+    for style in doc.styles:
+        if style.style_id in {"Heading1", "Heading2", "Heading3"}:
+            style.font.color.rgb = RGBColor.from_string("202326")
+    section = doc.sections[0]
+    if section.page_width is None:
+        section.page_width = Inches(8.5)
+        section.page_height = Inches(11)
+    width_inches = (section.page_width - section.left_margin - section.right_margin) / Inches(1)
+    for p in doc.paragraphs:
+        if p.text == "Figure legends" or p.text.startswith("Data and code availability"):
+            p.paragraph_format.page_break_before = True
+    for index, path in enumerate(figures, 1):
+        legend = next(p for p in doc.paragraphs if p.text.startswith(f"Figure {index} |"))
+        p = legend.insert_paragraph_before()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1
+        p.paragraph_format.space_after = Pt(8)
+        p.paragraph_format.keep_with_next = True
+        if index > 1:
+            p.paragraph_format.page_break_before = True
+        with Image.open(path) as img:
+            ratio = img.width / img.height
+        p.add_run().add_picture(str(path), width=Inches(min(width_inches, 5.65 * ratio)))
+        legend.paragraph_format.line_spacing = 1.2
+        legend.paragraph_format.keep_together = True
+    doc.save(docx_path)
+
+
 def build():
     main, si, refs, aw, mw = verify()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -115,7 +158,7 @@ def build():
     review_links = {
         MAIN.name: "Letter_CD_MAIN_AUTHOR_REVIEW.md",
         "figures/Figure1_Primary_Acoustic_Interactions.png": "figures/Figure1_Primary_Acoustic_Interactions.png",
-        "figures/Figure2_InteractionSignature_VsFrogAbundance.png": "figures/Figure2_D_VegetationMechanism_ORIGINAL.png",
+        "figures/Figure2_InteractionSignature_VsFrogAbundance.png": "provenance/Figure2_D_VegetationMechanism_ORIGINAL.png",
         "figures/Figure4_GenuineFinitePopulation_R4.png": "figures/Supplementary_Figure_S5_R4_ORIGINAL.png",
     }
     for index, source in enumerate(supplementary_sources, start=1):
@@ -179,6 +222,19 @@ def build():
     for original_link, package_link in review_links.items():
         assert f"({original_link})" in si
         si = si.replace(f"({original_link})", f"({package_link})")
+    packaged_targets = set(review_links.values())
+    def resolve_extra_link(match: re.Match) -> str:
+        label, target = match.groups()
+        parts = urlsplit(target)
+        if parts.scheme or target.startswith("#") or parts.path in packaged_targets:
+            return match.group()
+        evidence = (SI.parent / unquote(parts.path)).resolve()
+        assert evidence.is_relative_to(ROOT) and evidence.exists(), target
+        url = ARCHIVE_URL + quote(evidence.relative_to(ROOT).as_posix(), safe="/")
+        if parts.fragment:
+            url += "#" + parts.fragment
+        return f"{label}({url})"
+    si = MARKDOWN_LINK.sub(resolve_extra_link, si)
     prose = {
         "Letter_CD_MAIN_AUTHOR_REVIEW.md":review_main,
         "Letter_CD_SI_S1_S22_AUTHOR_REVIEW.md":si,
@@ -187,7 +243,11 @@ def build():
     }
     for file, contents in prose.items():
         (OUT/file).write_text(contents, encoding="utf-8")
-        to_docx(OUT/file, OUT/Path(file).with_suffix(".docx").name)
+        docx_path = OUT / Path(file).with_suffix(".docx").name
+        if file == "Letter_CD_SI_S1_S22_AUTHOR_REVIEW.md":
+            build_supplement_word(SI, ROOT, docx_path)
+        else:
+            to_docx(OUT / file, docx_path, parse_latex=file == "Letter_CD_MAIN_AUTHOR_REVIEW.md")
     for file in ADMIN:
         shutil.copyfile(file, OUT/file.name)
     shutil.copyfile(NOVELTY, OUT / "PRIMARY_LITERATURE_NOVELTY_AUDIT_20261109.md")
@@ -200,18 +260,27 @@ def build():
     originalD=SRCFIG/"Figure2_InteractionSignature_VsFrogAbundance.png"
     originalR4=SRCFIG/"Figure4_GenuineFinitePopulation_R4.png"
     shutil.copyfile(originalC,figs/"Figure1_Primary_Acoustic_Interactions.png")
-    shutil.copyfile(originalD,figs/"Figure2_D_VegetationMechanism_ORIGINAL.png")
+    provenance = OUT / "provenance"
+    provenance.mkdir(exist_ok=True)
+    archived_figure2 = provenance / "Figure2_D_VegetationMechanism_ORIGINAL.png"
+    shutil.copyfile(originalD, archived_figure2)
+    (figs / archived_figure2.name).unlink(missing_ok=True)
     shutil.copyfile(originalR4,figs/"Supplementary_Figure_S5_R4_ORIGINAL.png")
 
     # Figure 3 is a publication layout of previously audited G8/G11/P1 values.
     sys.path.insert(0,str(ROOT/"research/scripts"))
-    from build_bcd_editorial_figures_20261108 import figure3
+    from build_bcd_editorial_figures_20261108 import figure2, figure3
+    figure2(figs)
     figure3(figs)
+    plots = [figs / "Figure1_Primary_Acoustic_Interactions.png",
+             figs / "Figure2_VegetationAndPredatorHazards_EDITORIAL.png",
+             figs / "Figure3_D_RateAndDevelopment_EDITORIAL.png"]
+    insert_main_figures(OUT / "Letter_CD_MAIN_AUTHOR_REVIEW.docx", plots)
     for figure_link in re.findall(r"\]\((figures/[^)]+\.png)\)", si):
         assert (OUT / figure_link).is_file(), figure_link
     assert len(list(figs.glob("Figure*.png")))==3
     assert sha(originalC)==sha(figs/"Figure1_Primary_Acoustic_Interactions.png")
-    assert sha(originalD)==sha(figs/"Figure2_D_VegetationMechanism_ORIGINAL.png")
+    assert sha(originalD)==sha(archived_figure2)
     assert sha(originalR4)==sha(figs/"Supplementary_Figure_S5_R4_ORIGINAL.png")
 
     (OUT/"README_NOT_SUBMITTED.txt").write_text(
@@ -235,7 +304,8 @@ def build():
         "main_manuscript_references_including_USGS_builder":39,
         "research_audit_only_reference_entries":0,
         "primary_literature_audit_included":True,
-        "primary_figure_1_and_original_figure_2_match_source":True,
+        "primary_figure_1_and_archived_figure_2_match_source":True,
+        "main_figures_embedded_in_word":3,
         "original_R4_supplementary_figure_bytes_unchanged":True,
         "field_followup_reported_in_main_and_S22a":True,
         "tadpole_birth_directly_observed_from_calls":False,

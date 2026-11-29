@@ -8,6 +8,9 @@ on:
       - 'editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md'
       - 'editorial/REFERENCES_R1_R4_P1_G6_2026-11-06.*'
       - 'editorial/EL_PRIMARY_LITERATURE_AND_NOVELTY_AUDIT_2026-11-09.md'
+      - 'research/scripts/build_bcd_editorial_figures_20261108.py'
+      - 'submission/ecology_letters_20261108/build_editorial_bundle.py'
+      - 'submission/ecology_letters_20261108/build_supplement_word.py'
       - 'submission/ecology_letters_20261108/build_cd_author_review.py'
       - 'submission/ecology_letters_20261108/COVER_LETTER_CD_AUTHOR_REVIEW.md'
       - 'submission/ecology_letters_20261108/TITLE_PAGE_CD_AUTHOR_REVIEW.md'
@@ -91,7 +94,8 @@ jobs:
           assert new['scenario_reaggregation']['two_sign_selected_draws']==1925
           assert new['scenario_reaggregation']['reverse_pulse_pairs']==81920
           assert new['scientific_simulations_rerun']==0 and not new['raw_observation_refit_performed']
-          assert a['primary_figure_1_and_original_figure_2_match_source']
+          assert a['primary_figure_1_and_archived_figure_2_match_source']
+          assert a['main_figures_embedded_in_word'] == 3
           assert a['original_R4_supplementary_figure_bytes_unchanged']
           assert a['field_followup_reported_in_main_and_S22a'] and not a['tadpole_birth_directly_observed_from_calls']
           assert a['original_scientific_simulations_rerun']==0
