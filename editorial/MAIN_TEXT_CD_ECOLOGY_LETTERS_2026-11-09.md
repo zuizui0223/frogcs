@@ -1,4 +1,4 @@
-# Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns
+# Relative developmental timing can reverse the demographic effects of habitat-mediated predation
 
 ## Abstract
 

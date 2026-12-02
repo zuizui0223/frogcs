@@ -4,6 +4,10 @@
 
 ## Ecology Letters 統合稿（共著者確認用・未投稿）
 
+**Relative developmental timing can reverse the demographic effects of habitat-mediated predation**
+
+投稿順は Ecology Letters（Letter）→ The American Naturalist（Major Article、ELで不採択の場合のみ）。[投稿方針と切替条件](submission/ecology_letters_20261108/SUBMISSION_ROUTE_20261202.md)。著者承認、利用許諾、研究専用DOIと査読アクセスは未確定。
+
 - [統合稿本文と図の説明](editorial/MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md)
 - [補足資料](editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md)
 - [タイトルページ](submission/ecology_letters_20261108/TITLE_PAGE_CD_AUTHOR_REVIEW.md)と[共著者の確認事項](submission/ecology_letters_20261108/COAUTHOR_REVIEW_AND_SUBMISSION_APPROVAL_REQUEST.md)

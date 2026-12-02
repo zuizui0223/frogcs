@@ -38,7 +38,13 @@ def verify() -> tuple[str, str, str, int, int]:
     aw, mw = len(abs_text.split()), len(body.split())
     assert 0 < aw <= 150 and 3000 <= mw <= 5000, (aw,mw)
     assert all(term in abs_text for term in ("2.71 and 2.75", "0.040 and 0.041", "exploratory 40-day tadpole delay", "predator–prey developmental timing", "uniform sampling", "target-group sampling", "interval included zero"))
-    assert "models motivated by continental calling patterns" in main.splitlines()[0]
+    title = main.splitlines()[0].removeprefix("# ")
+    assert title == "Relative developmental timing can reverse the demographic effects of habitat-mediated predation"
+    assert f"**Title:** {title}" in TITLE.read_text(encoding="utf-8")
+    assert f"“{title},”" in COVER.read_text(encoding="utf-8")
+    running = re.search(r"\*\*Running title:\*\* (.+) \((\d+) characters\)", TITLE.read_text(encoding="utf-8"))
+    assert running and len(running.group(1)) == int(running.group(2)) < 45
+    assert "Relative predator–prey developmental timing can thus reverse the demographic value of vegetation within these food webs." in abs_text
     assert "### Exploratory seasonal carryover mechanisms" not in main
     assert "### Two routes from one larval season to the next" not in main
     assert "S15a" in main.split("## Discussion", 1)[1]
