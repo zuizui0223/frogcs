@@ -1,0 +1,116 @@
+name: Frogcs R1 to R4 concise manuscript and Supplement source claim QA
+
+on:
+  pull_request:
+    branches:
+      - research/isolated-ontogeny-timing-duration-20261105
+      - research/g6-vegetation-source-diagnostic-20261106
+    paths:
+      - .github/workflows/research_submission_claim_source_QA_20261105.yml
+      - research/scripts/audit_submission_claims_20261105.py
+      - editorial/MAIN_TEXT_R1_R4_SUBMISSION_CANDIDATE_2026-11-05.md
+      - editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md
+      - editorial/SUBMISSION_STRATEGY_SIGNATURE_VS_DEMOGRAPHY_2026-11-06.md
+      - editorial/REFERENCES_R1_R4_P1_G6_2026-11-06.md
+      - editorial/DATA_CODE_AND_REFERENCE_PROVENANCE_2026-11-06.md
+      - research/results/submission_frozen_sources_20261106/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  original-source-backed-paper-numerical-claim-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: paper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install source table verification dependencies
+        run: python -m pip install numpy==2.2.6 pandas==2.2.3
+      - name: Verify 28 original numerical inputs and the required P1 source receipt
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          root = Path("paper")
+          bundle = root / "research/results/submission_frozen_sources_20261106"
+          manifest = json.loads((bundle / "source_bundle_manifest.json").read_text())
+          receipt = root / manifest["original_file_hash_receipt"]
+          assert hashlib.sha256(receipt.read_bytes()).hexdigest() == manifest["original_file_hash_receipt_sha256"]
+          expected = json.loads(receipt.read_text())["source_file_sha256"]
+          entries = manifest["files"]
+          assert len(entries) == len(expected) == 28
+          assert {entry["filename"] for entry in entries} == set(expected)
+          assert {str(path.relative_to(bundle)) for path in bundle.glob("*/*.csv*")} == {entry["path"] for entry in entries}
+          for entry in entries:
+              path = bundle / entry["path"]
+              assert path.resolve().is_relative_to(bundle.resolve())
+              assert path.stat().st_size == entry["bytes"]
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"] == expected[entry["filename"]]
+          auxiliary = manifest["auxiliary_files"]
+          assert len(auxiliary) == 1 and auxiliary[0]["path"] == "P1/P1_isolated_stage_source_receipt.json"
+          for entry in auxiliary:
+              path = bundle / entry["path"]
+              assert path.stat().st_size == entry["bytes"]
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]
+          print("FROZEN_28_NUMERIC_INPUTS_AND_P1_RECEIPT_HASHES_PASS_NO_ARTIFACT_DOWNLOAD")
+          PY
+      - name: Recompute main headline values from six separately frozen authoritative sources
+        run: |
+          python -u paper/research/scripts/audit_submission_claims_20261105.py \
+            --r2 paper/research/results/submission_frozen_sources_20261106/R2 \
+            --pr161 paper/research/results/submission_frozen_sources_20261106/R3 \
+            --r4 paper/research/results/submission_frozen_sources_20261106/R4 \
+            --g2 paper/research/results/submission_frozen_sources_20261106/G2 \
+            --g2b paper/research/results/submission_frozen_sources_20261106/G2B \
+            --p1 paper/research/results/submission_frozen_sources_20261106/P1 \
+            --main paper/editorial/MAIN_TEXT_R1_R4_SUBMISSION_CANDIDATE_2026-11-05.md \
+            --si paper/editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md \
+            --out paper/research/results/submission_source_QA_20261105/audited
+      - name: Replay G6 from the unchanged archived predictions and verify every saved table
+        run: |
+          python -u paper/research/scripts/run_g6_observation_context_diagnostic.py \
+            --sites paper/research/results/naamp_remote_vegetation_20261026/primary_site_landscape_context.csv.gz \
+            --g4-dir paper/research/results/g6_observation_context_20261106/source \
+            --g5-dir paper/research/results/g6_observation_context_20261106/source \
+            --out paper/research/results/submission_source_QA_20261105/g6_replay
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          original = Path("paper/research/results/g6_observation_context_20261106")
+          replay = Path("paper/research/results/submission_source_QA_20261105/g6_replay")
+          tables = sorted(original.glob("*.csv*"))
+          assert len(tables) == 8
+          for source in tables:
+              pd.testing.assert_frame_equal(
+                  pd.read_csv(source), pd.read_csv(replay / source.name),
+                  check_exact=False, rtol=1e-12, atol=1e-14,
+              )
+          receipt = json.loads((replay / "G6_source_and_replay_receipt.json").read_text())
+          assert receipt["model_refits"] == 0
+          assert receipt["original_R1_points_reproduced"]
+          assert receipt["original_G4_all_corner_gate_passed"] is False
+          assert receipt["original_G5_two_background_primary_gate_passed"] is False
+          assert receipt["independent_new_validation"] is False
+          print("G6_BUNDLED_SOURCE_EIGHT_TABLE_REPLAY_PASS_NO_REFITTING")
+          PY
+      - name: Preserve source numerators denominators manuscript structure and original record SHA checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frogcs-R1-R4-concise-main-SI-original-source-claim-QA
+          path: |
+            paper/research/results/submission_source_QA_20261105/audited/
+            paper/research/results/submission_source_QA_20261105/g6_replay/
+          retention-days: 30
+          if-no-files-found: warn
