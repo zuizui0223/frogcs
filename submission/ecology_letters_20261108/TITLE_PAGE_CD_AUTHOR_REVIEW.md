@@ -1,10 +1,10 @@
 # Ecology Letters title page
 
-**Title:** Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns
+**Title:** Relative developmental timing can reverse the demographic effects of habitat-mediated predation
 
 **Article type:** Letter
 
-**Running title:** Predator timing and tadpole survival (36 characters)
+**Running title:** Developmental timing and habitat function (41 characters)
 
 **Authors and approved order:** [VERIFY ALL NAMES]
 

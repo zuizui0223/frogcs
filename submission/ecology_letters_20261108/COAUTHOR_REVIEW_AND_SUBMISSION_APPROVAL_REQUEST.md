@@ -1,6 +1,6 @@
 # 共著者確認依頼｜Ecology Letters 統合稿（未投稿）
 
-**対象原稿:** *Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns*
+**対象原稿:** *Relative developmental timing can reverse the demographic effects of habitat-mediated predation*
 
 **版:** 11月28日整合版に基づく共著者確認用改稿。本文4,499語、要旨147語、主図3点、補足図12点、補足資料S1–S22。広域の植生との関連が背景地点の選び方に依存することを要旨に明記し、年初密度と逆転捕食による季節間の持ち越しの方法・結果を補足資料にまとめた。
 
@@ -43,7 +43,7 @@
 
 先生方
 
-Ecology Lettersへの投稿を予定している論文「Predator timing can reverse vegetation effects on frog offspring in food-web models motivated by continental calling patterns」の最終確認をお願いしたく、ご連絡いたしました。
+Ecology Lettersへの投稿を予定している論文「Relative developmental timing can reverse the demographic effects of habitat-mediated predation」の最終確認をお願いしたく、ご連絡いたしました。
 
 北米4,248地点の鳴き声調査と、捕食者・獲物の発育時期や植生の機能を操作した食物網モデルをまとめました。モデルでは野外と同じ向きの関連が生じても、カエル個体群への利益が伴うとは限らず、相対的な発育時期によって損得が反転します。要旨では植生との関連が背景地点の選び方に依存することを明記し、季節をまたぐ持ち越しは補足資料に移しました。今回ご確認いただくのは、本文4,499語の原稿、補足資料、主図3点とカバーレターです。
 
