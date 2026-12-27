@@ -1,0 +1,62 @@
+name: Recover original EarthEnv cache for poster maps
+on:
+  push:
+    branches: [research/naamp-prior-community-allocation-20261026]
+    paths: ['.github/workflows/recover-poster-earthenv-cache-20261227.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/poster-sdm-grid-20261227
+      - uses: actions/cache/restore@v4
+        id: broad
+        with:
+          path: /tmp/broad-sdm-cache
+          key: broad-species-sdm-1980-2015-v1
+      - uses: actions/cache/restore@v4
+        id: guild
+        with:
+          path: /tmp/three-guild-cache
+          key: naamp-three-guild-2001-2015-25km-v1
+      - name: Verify same original TIFF bytes
+        id: audit
+        run: |
+          mkdir -p poster_grid_cache poster_grid_output
+          python - <<'PY'
+          import os, hashlib, json, shutil
+          from pathlib import Path
+          pins = json.loads(Path("research/results/interaction_species_sdm_20261026/environment_receipts.json").read_text())
+          found = {}
+          for p in pins:
+              basename=p["url"].rsplit("/",1)[-1]
+              candidates=[]
+              for root in (Path("/tmp/broad-sdm-cache"),Path("/tmp/three-guild-cache")):
+                  candidates.extend(root.rglob(basename))
+                  if basename.endswith(".tif"):
+                      candidates.extend(root.rglob("earthenv_"+basename.split("_")[-1]))
+              for f in candidates:
+                  h=hashlib.sha256(f.read_bytes()).hexdigest()
+                  if h==p["sha256"]:
+                      shutil.copyfile(f,Path("poster_grid_cache")/basename)
+                      found[basename]={"sha256":h,"bytes":f.stat().st_size}
+                      break
+          found_earthenv=sum(k.endswith(".tif") for k in found)
+          print(found)
+          Path("poster_grid_output/cache_recovery.json").write_text(json.dumps({"verified":found,"earthenv_layers_verified":found_earthenv},indent=2))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write(f"ready={'true' if found_earthenv==2 else 'false'}\n")
+          PY
+      - name: Project only if both exact EarthEnv source layers recovered
+        if: steps.audit.outputs.ready == 'true'
+        run: |
+          python -m pip install numpy pandas scipy rasterio shapely scikit-learn==1.6.1 threadpoolctl matplotlib
+          python research/scripts/poster_sdm_grid.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-poster-cache-recovery
+          path: poster_grid_output/
