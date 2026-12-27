@@ -1,0 +1,23 @@
+name: Poster SDM grid projection
+on:
+  push:
+    branches: [research/poster-sdm-grid-20261227]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas scipy scikit-learn rasterio shapely matplotlib threadpoolctl
+      - run: OPENBLAS_NUM_THREADS=1 python research/scripts/poster_sdm_grid.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poster-sdm-grid-derived-figures
+          path: poster_grid_output/
+          retention-days: 7
