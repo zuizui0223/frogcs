@@ -34,13 +34,21 @@ def retrieve(pin):
             except Exception:
                 dest.unlink(missing_ok=True)
                 if attempt==2:raise
-    assert hashlib.sha256(dest.read_bytes()).hexdigest()==pin['sha256'],str(dest)
+    if hashlib.sha256(dest.read_bytes()).hexdigest()!=pin['sha256']:
+        raise ValueError(f'Source digest mismatch: {dest}')
     print("Verified",dest.name,flush=True)
     return dest
 gee_flooded=os.environ.get('EARTHENV_GEE_FLOODED')
 gee_water=os.environ.get('EARTHENV_GEE_WATER')
 gee_receipt=None
-if gee_flooded or gee_water:
+water_only=os.getenv('EARTHENV_WATER_ONLY')=='1'
+if water_only:
+    if gee_flooded or gee_water:
+        raise ValueError("Water-only mode requires original SHA256-pinned water")
+    zpath=retrieve(pins[0])
+    wpath=retrieve(pins[2])
+    vpath=None
+elif gee_flooded or gee_water:
     assert gee_flooded and gee_water, 'Both GEE source candidates are required'
     from verify_poster_earthenv_gee import verify
     vpath,wpath=Path(gee_flooded),Path(gee_water)
@@ -54,7 +62,7 @@ bio=[1,4,12,15]
 with zipfile.ZipFile(zpath) as z:
     paths=[CACHE/f'wc2.1_10m_bio_{b}.tif' for b in bio]
     for p in paths:
-        if not p.exists():p.write_bytes(z.read(p.name))
+        p.write_bytes(z.read(p.name))
 paths.append(wpath)
 cols=['bio1','bio4','bio12','bio15','water']
 taxa=pd.read_csv(SRC/'training_presence_environment.csv.gz')
@@ -82,6 +90,13 @@ def sample(p,coordinates):
         if r.nodata is not None:a[a==r.nodata]=np.nan
     if p==wpath or p==vpath:a[(a<0)|(a>100)]=np.nan
     return a
+all_sites=pd.read_csv(SRC/'naamp_site_environment.csv.gz')
+audit=pd.concat([all_sites,bg,taxa],ignore_index=True)
+assert len(audit)==28664
+raw=sample(wpath,audit[['lon','lat']].to_numpy())
+if not np.array_equal(raw,audit.water.to_numpy(),equal_nan=True):
+    raise ValueError("EarthEnv water mismatch at archived coordinates")
+print("Water replay passed on 28664 records",flush=True)
 grid=np.column_stack([sample(p,xy) for p in paths])
 # Strict replay catches provider/version/georeferencing differences at every observed and background point.
 for p,c in zip(paths,cols):
@@ -112,17 +127,20 @@ O,S,v,y=map(rz,[score['Odonata'][1],score['Caudata'][1],V,Y])
 b=np.linalg.lstsq(np.column_stack([np.ones(len(y)),O,S,v,O*S,O*v,S*v,O*S*v]),y,rcond=None)[0]
 assert np.allclose(b[4:],[-.171,-.086,.062,.042],atol=.001)
 print("Interaction coefficients",b[4:],flush=True)
-# Actual circular 3 km summaries at raster centres, as in the landscape-context script.
-sys.path.insert(0,str(ROOT/'research/scripts'))
-from naamp_remote_vegetation_context import circular_summary
-with rasterio.open(vpath) as r:
-    w=from_bounds(-125.1,23.9,-65.9,50.1,r.transform).round_offsets().round_lengths()
-    data=r.read(1,window=w);t=r.window_transform(w)
-    vv=np.array([circular_summary(data,t,x,y,3000)['mean'] for x,y in xy],dtype=float)
-    q=site.iloc[370]
-    test=circular_summary(data,t,q.lon,q.lat,3000)['mean']
-    assert np.isclose(test,q.flooded_3000m_mean,atol=1e-10)
-print("3 km vegetation grid complete",flush=True)
+q=site.iloc[370]
+if water_only:
+    vv=V
+else:
+    # Actual circular 3 km summaries at raster centres, as in the landscape-context script.
+    sys.path.insert(0,str(ROOT/'research/scripts'))
+    from naamp_remote_vegetation_context import circular_summary
+    with rasterio.open(vpath) as r:
+        w=from_bounds(-125.1,23.9,-65.9,50.1,r.transform).round_offsets().round_lengths()
+        data=r.read(1,window=w);t=r.window_transform(w)
+        vv=np.array([circular_summary(data,t,x,y,3000)['mean'] for x,y in xy],dtype=float)
+        test=circular_summary(data,t,q.lon,q.lat,3000)['mean']
+        assert np.isclose(test,q.flooded_3000m_mean,atol=1e-10)
+    print("3 km vegetation grid complete",flush=True)
 def array(vals):
     a=np.full(xx.shape,np.nan);a[mask]=vals;return a
 polys=geom['coordinates'] if geom['type']=='MultiPolygon' else [geom['coordinates']]
@@ -147,8 +165,8 @@ def make(name,values,colors,vmax=1,points=False):
     fig.savefig(OUT/(name+'.png'),transparent=True,dpi=300);plt.close(fig)
 make('odonata',score['Odonata'][0],['#d0eef2','#62acc8','#126f9c','#25356f'])
 make('caudata',score['Caudata'][0],['#eee4f8','#bda4d8','#8b5eb5','#4b2878'])
-make('veg',vv,['#e8f0e3','#78b854','#2f7c32','#24452a'],vmax=2.)
+make('veg',vv,['#e8f0e3','#78b854','#2f7c32','#24452a'],vmax=2.,points=water_only)
 make('call',Y,['#23458f','#247eae','#52ba7a','#e6cf35'],points=True)
-receipt={'original_predictor_reference_receipts':pins,'earthenv_provenance':'GEE native-grid candidate passed original-data audit' if gee_receipt else 'original bytewise SHA256 verified','gee_audit':gee_receipt,'grid_resolution_arcmin':10,'land_grid_centres':int(len(xy)),'valid_sdm_centres':int(valid.sum()),'valid_vegetation_centres':int(np.isfinite(vv).sum()),'point_replay':8248,'interaction_coefficients':b[4:].tolist(),'example':{'Y':float(q.strong_rate),'O':float(score['Odonata'][1][370]),'S':float(score['Caudata'][1][370]),'V':float(q.flooded_3000m_mean)},'data_scope':'Only derived academic figures; no redistributed source rasters. Grid-centre predictions, not abundance or occupancy. V uses 3 km circular summary at each grid centre, capped visually at >=2%.'}
+receipt={'original_predictor_reference_receipts':pins,'earthenv_provenance':'GEE native-grid candidate passed original-data audit' if gee_receipt else ('original water SHA256 verified, flooded from site table only' if water_only else 'original bytewise SHA256 verified'),'gee_audit':gee_receipt,'grid_resolution_arcmin':10,'land_grid_centres':int(len(xy)),'valid_sdm_centres':int(valid.sum()),'vegetation_mode':'archived_site_points' if water_only else 'grid','valid_vegetation_centres':None if water_only else int(np.isfinite(vv).sum()),'water_replay_records':len(audit),'point_replay':8248,'interaction_coefficients':b[4:].tolist(),'example':{'Y':float(q.strong_rate),'O':float(score['Odonata'][1][370]),'S':float(score['Caudata'][1][370]),'V':float(q.flooded_3000m_mean)},'data_scope':'Only derived academic figures; no redistributed source rasters. Grid-centre predictions, not abundance or occupancy. V capped visually at >=2%.'}
 (OUT/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(receipt),flush=True)
