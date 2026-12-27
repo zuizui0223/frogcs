@@ -1,4 +1,4 @@
-"""Academic poster grids from the ORIGINAL, checksum-pinned predictors; no spatial interpolation."""
+"""Academic poster grids from original hash-pinned sources or audited GEE candidates; no spatial interpolation."""
 import hashlib,json,math,os,sys,zipfile,urllib.request
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -37,8 +37,19 @@ def retrieve(pin):
     assert hashlib.sha256(dest.read_bytes()).hexdigest()==pin['sha256'],str(dest)
     print("Verified",dest.name,flush=True)
     return dest
-with ThreadPoolExecutor(max_workers=3) as pool:
-    zpath,vpath,wpath=list(pool.map(retrieve,pins))
+gee_flooded=os.environ.get('EARTHENV_GEE_FLOODED')
+gee_water=os.environ.get('EARTHENV_GEE_WATER')
+gee_receipt=None
+if gee_flooded or gee_water:
+    assert gee_flooded and gee_water, 'Both GEE source candidates are required'
+    from verify_poster_earthenv_gee import verify
+    vpath,wpath=Path(gee_flooded),Path(gee_water)
+    gee_receipt=verify(vpath,wpath,ROOT,OUT/'gee_source_audit.json')
+    assert gee_receipt['status']=='PASS'
+    zpath=retrieve(pins[0])
+else:
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        zpath,vpath,wpath=list(pool.map(retrieve,pins))
 bio=[1,4,12,15]
 with zipfile.ZipFile(zpath) as z:
     paths=[CACHE/f'wc2.1_10m_bio_{b}.tif' for b in bio]
@@ -138,6 +149,6 @@ make('odonata',score['Odonata'][0],['#d0eef2','#62acc8','#126f9c','#25356f'])
 make('caudata',score['Caudata'][0],['#eee4f8','#bda4d8','#8b5eb5','#4b2878'])
 make('veg',vv,['#e8f0e3','#78b854','#2f7c32','#24452a'],vmax=2.)
 make('call',Y,['#23458f','#247eae','#52ba7a','#e6cf35'],points=True)
-receipt={'predictor_receipts':pins,'grid_resolution_arcmin':10,'land_grid_centres':int(len(xy)),'valid_sdm_centres':int(valid.sum()),'valid_vegetation_centres':int(np.isfinite(vv).sum()),'point_replay':8248,'interaction_coefficients':b[4:].tolist(),'example':{'Y':float(q.strong_rate),'O':float(score['Odonata'][1][370]),'S':float(score['Caudata'][1][370]),'V':float(q.flooded_3000m_mean)},'data_scope':'Only derived academic figures; no redistributed source rasters. Grid-centre predictions, not abundance or occupancy. V uses 3 km circular summary at each grid centre, capped visually at >=2%.'}
+receipt={'original_predictor_reference_receipts':pins,'earthenv_provenance':'GEE native-grid candidate passed original-data audit' if gee_receipt else 'original bytewise SHA256 verified','gee_audit':gee_receipt,'grid_resolution_arcmin':10,'land_grid_centres':int(len(xy)),'valid_sdm_centres':int(valid.sum()),'valid_vegetation_centres':int(np.isfinite(vv).sum()),'point_replay':8248,'interaction_coefficients':b[4:].tolist(),'example':{'Y':float(q.strong_rate),'O':float(score['Odonata'][1][370]),'S':float(score['Caudata'][1][370]),'V':float(q.flooded_3000m_mean)},'data_scope':'Only derived academic figures; no redistributed source rasters. Grid-centre predictions, not abundance or occupancy. V uses 3 km circular summary at each grid centre, capped visually at >=2%.'}
 (OUT/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(receipt),flush=True)
