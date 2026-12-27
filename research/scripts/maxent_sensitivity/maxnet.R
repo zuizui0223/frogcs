@@ -1,6 +1,7 @@
 # Standard maxnet sensitivity: same focal taxa and background points as the original.
-# Default regularization multiplier 1; LQ features, and default feature-class
-# sensitivity. No added background samples, no clamping (matching original replay).
+# Default regularization multiplier 1; LQ features keep original background.
+# Flexible default features add presence samples to background uniformly across both background schemes (package default).
+# No clamping, matching original replay. The previous no-add flexible target-group run failed convergence.
 library(maxnet)
 library(digest)
 args=commandArgs(trailingOnly=TRUE); S=args[1]; O=args[2]
@@ -15,11 +16,11 @@ fold=function(d,n) vapply(paste(floor(d$lon/n),floor(d$lat/n),sep=','),function(
 species=sort(unique(taxa$species[taxa$guild=='Odonata'|grepl('^(Ambystoma |Notophthalmus )',taxa$species)]))
 species=species[vapply(species,function(s)sum(taxa$species==s)>=30,logical(1))]
 stopifnot(length(species)==11)
-fit=function(p,x,cl) maxnet(p,x,f=maxnet.formula(p,x,classes=cl),regmult=1,addsamplestobackground=FALSE)
+fit=function(p,x,cl) maxnet(p,x,f=maxnet.formula(p,x,classes=cl),regmult=1,addsamplestobackground=(cl=='default'))
 score=function(m,x) as.numeric(predict(m,x,clamp=FALSE,type='link'))
 auc=function(y,v) { n=sum(y==1); m=sum(y==0); (sum(rank(v)[y==1])-n*(n+1)/2)/(n*m)}
 scores=data.frame(site=site$site); a=list(); n=0
-for (btype in c('uniform','target_group')) for (cl in c('lq','default')){
+for (cl in c('lq','default')) for (btype in c('uniform','target_group')){
  for (guild in c('Odonata','Caudata')){
   vals=list()
   for (s in species[species %in% taxa$species[taxa$guild==guild]]){
@@ -32,6 +33,8 @@ for (btype in c('uniform','target_group')) for (cl in c('lq','default')){
    cat(btype,cl,s,'\n')
   }
   scores[[paste(btype,paste0('maxnet_',cl),guild,sep='_')]]=rowMeans(do.call(cbind,vals))
+  write.csv(do.call(rbind,a),file.path(O,'maxnet_auc_folds.csv'),row.names=FALSE)
+  write.csv(scores,file.path(O,'maxnet_site_scores.csv'),row.names=FALSE)
  }
 }
 write.csv(scores,file.path(O,'maxnet_site_scores.csv'),row.names=FALSE);write.csv(do.call(rbind,a),file.path(O,'maxnet_auc_folds.csv'),row.names=FALSE)
