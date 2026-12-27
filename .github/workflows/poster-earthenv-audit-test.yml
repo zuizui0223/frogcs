@@ -1,0 +1,50 @@
+name: EarthEnv alternate-source audit unit test
+on:
+  push:
+    branches: [research/poster-sdm-grid-20261227]
+    paths: ['.github/workflows/poster-earthenv-audit-test.yml','research/scripts/verify_poster_earthenv_gee.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas rasterio
+      - name: Run synthetic positive and negative controls (no scientific output)
+        run: |
+          python - <<'PY'
+          import tempfile,sys
+          from pathlib import Path
+          import rasterio,numpy as np,pandas as pd
+          from rasterio.transform import from_origin
+          sys.path.insert(0,'research/scripts')
+          from verify_poster_earthenv_gee import verify,circular_summary
+          with tempfile.TemporaryDirectory() as d:
+            root=Path(d);results=root/'research/results'
+            src=results/'interaction_species_sdm_20261026';src.mkdir(parents=True)
+            vdir=results/'naamp_remote_vegetation_20261026';vdir.mkdir()
+            gdir=results/'earthenv_wetland_1deg';gdir.mkdir()
+            x,y=-99.754,39.755
+            for name,n in [('naamp_site_environment',11947),('background',4000),('training_presence_environment',12717)]:
+              pd.DataFrame({'lon':np.full(n,x),'lat':np.full(n,y),'flooded':np.full(n,42),'water':np.full(n,7)}).to_csv(src/(name+'.csv.gz'),index=False)
+            t=from_origin(-126,51,1/120,1/120);shape=(28*120,61*120);metrics={'lon':x,'lat':y}
+            files={}
+            for name,value in [('flooded',42),('water',7)]:
+              a=np.full(shape,value,dtype='uint8');p=root/(name+'.tif');files[name]=p
+              with rasterio.open(p,'w',driver='GTiff',width=shape[1],height=shape[0],count=1,dtype='uint8',crs='EPSG:4326',transform=t,nodata=255,compress='deflate') as r:r.write(a,1)
+              for radius in [1000,3000]:
+                for k,v in circular_summary(a,t,x,y,radius).items():metrics[f'{name}_{radius}m_{k}']=v
+            pd.DataFrame([metrics]*4248).to_csv(vdir/'primary_site_landscape_context.csv.gz',index=False)
+            pd.DataFrame([{'latcell':lat,'loncell':lon,'regularly_flooded_vegetation_pct':42,'open_water_pct':7} for lat in range(24,50) for lon in range(-125,-66)]).to_csv(gdir/'earthenv_1deg_landcover_background.csv',index=False)
+            r=verify(files['flooded'],files['water'],root,root/'positive.json');assert r['status']=='PASS';print('synthetic exact match accepted')
+            with rasterio.open(files['flooded'],'r+') as f:
+              row,col=f.index(x,y); f.write(np.array([[43]],dtype='uint8'),1,window=rasterio.windows.Window(col,row,1,1))
+            try:verify(files['flooded'],files['water'],root,root/'negative.json')
+            except RuntimeError: print('synthetic tampered pixel rejected')
+            else:raise AssertionError('modified pixel must fail audit')
+          PY
