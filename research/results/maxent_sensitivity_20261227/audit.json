@@ -1,0 +1,41 @@
+{
+  "replay_original6_max_abs": [
+    [
+      "uniform",
+      "Odonata",
+      2.220446049250313e-16
+    ],
+    [
+      "uniform",
+      "Caudata",
+      2.220446049250313e-16
+    ],
+    [
+      "target_group",
+      "Odonata",
+      2.220446049250313e-16
+    ],
+    [
+      "target_group",
+      "Caudata",
+      1.6653345369377348e-16
+    ]
+  ],
+  "n_sites": 4248,
+  "n_routes": 432,
+  "n_bootstraps": 1000,
+  "feature_columns": [
+    "bio1",
+    "bio4",
+    "bio12",
+    "bio15",
+    "water"
+  ],
+  "maxent": "finite background log-linear exponential family, fixed L2 lambda 1/n presence, same LQ features; not maxnet package",
+  "source_sha256": {
+    "primary_site_landscape_context.csv.gz": "cbb389264f8bf167f53b5dfd38c5e1a17aec6243cc6ce30cbb7ae3b5417f75ff",
+    "background.csv.gz": "44337993800f15cc3872c72f881197f51304058e593553155eb746410043ad5c",
+    "naamp_site_environment.csv.gz": "f3f3f9baf2ebea69712a80a5cee201ea358bb8394a151e87213927d0e8ae2399",
+    "training_presence_environment.csv.gz": "e2725ac724c1f702d85599065f326c504639955eb580dc5f5fb38653f0387295"
+  }
+}
