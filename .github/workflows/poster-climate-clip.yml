@@ -1,0 +1,35 @@
+name: Check original WorldClim and extract US climate for SDM poster
+on:
+  push:
+    branches: [research/poster-sdm-grid-20261227]
+    paths: [.github/workflows/poster-climate-clip.yml]
+permissions:
+  contents: read
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fLsS --retry 2 https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_10m_bio.zip -o bio.zip
+          echo '00513224583665ec0f2f955a4ec252730c4deb2004cce9e793492a3f26df4dcf  bio.zip' | sha256sum -c -
+          python -m pip install rasterio
+          mkdir clip
+          sha256sum bio.zip > clip/source.sha256
+          python - <<'PY'
+          import rasterio as rio,os
+          for i in (1,4,12,15):
+              name=f'wc2.1_10m_bio_{i}.tif'
+              with rio.open('zip://'+os.path.abspath('bio.zip')+'!'+name) as f:
+                  win=rio.windows.from_bounds(-126,23,-65,51,f.transform).round_offsets().round_lengths()
+                  p=f.profile.copy()
+                  p.update(width=win.width,height=win.height,transform=f.window_transform(win),compress='deflate')
+                  with rio.open('clip/'+name,'w',**p) as g:g.write(f.read(window=win))
+          PY
+          echo 'WorldClim v2.1 Fick and Hijmans 2017, https://www.worldclim.org/data/worldclim21.html. US subset for academic verification.' > clip/source.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: climate-clip
+          path: clip
+          retention-days: 1
