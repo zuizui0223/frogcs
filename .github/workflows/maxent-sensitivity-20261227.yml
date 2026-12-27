@@ -1,0 +1,50 @@
+name: MaxEnt fixed-cohort sensitivity
+on:
+  push:
+    branches: [research/maxent-sensitivity-20261227]
+    paths: ['.github/workflows/maxent-sensitivity-20261227.yml', 'research/scripts/maxent_sensitivity/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: |
+          python -m pip install numpy pandas scipy scikit-learn==1.6.1 threadpoolctl
+          Rscript -e 'install.packages(c("maxnet","digest"),repos="https://cloud.r-project.org",Ncpus=2); stopifnot(requireNamespace("maxnet"),requireNamespace("digest"))'
+      - name: Reproduce frozen inputs
+        run: |
+          mkdir -p maxent_input maxent_output
+          cp research/results/interaction_species_sdm_20261026/{training_presence_environment.csv.gz,background.csv.gz,naamp_site_environment.csv.gz,models.json} maxent_input/
+          cp research/results/naamp_remote_vegetation_20261026/primary_site_landscape_context.csv.gz maxent_input/
+          python research/scripts/maxent_sensitivity/compare.py maxent_input maxent_output
+      - name: Standard MaxEnt package and paired bootstrap
+        run: |
+          Rscript research/scripts/maxent_sensitivity/maxnet.R maxent_input maxent_output
+          python research/scripts/maxent_sensitivity/package_compare.py maxent_input maxent_output
+          cat maxent_output/maxnet_coefficients.csv
+          cat maxent_output/maxnet_rank_agreement.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aggregate-maxent-sensitivity
+          path: |
+            maxent_output/auc_folds.csv
+            maxent_output/coefficients.csv
+            maxent_output/species_rank_agreement.csv
+            maxent_output/guild_rank_agreement.csv
+            maxent_output/audit.json
+            maxent_output/maxnet_auc_folds.csv
+            maxent_output/maxnet_coefficients.csv
+            maxent_output/maxnet_rank_agreement.csv
+            maxent_output/maxnet_session_info.txt
