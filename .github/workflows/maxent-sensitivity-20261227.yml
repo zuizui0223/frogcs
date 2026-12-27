@@ -30,7 +30,8 @@ jobs:
           python research/scripts/maxent_sensitivity/compare.py maxent_input maxent_output
       - name: Standard MaxEnt package and paired bootstrap
         run: |
-          Rscript research/scripts/maxent_sensitivity/maxnet.R maxent_input maxent_output
+          Rscript research/scripts/maxent_sensitivity/maxnet.R maxent_input maxent_output > maxent_output/maxnet_run.log 2>&1 || { tail -80 maxent_output/maxnet_run.log; exit 1; }
+          tail -20 maxent_output/maxnet_run.log
           python research/scripts/maxent_sensitivity/package_compare.py maxent_input maxent_output
           cat maxent_output/maxnet_coefficients.csv
           cat maxent_output/maxnet_rank_agreement.csv
@@ -48,3 +49,4 @@ jobs:
             maxent_output/maxnet_coefficients.csv
             maxent_output/maxnet_rank_agreement.csv
             maxent_output/maxnet_session_info.txt
+            maxent_output/maxnet_run.log
