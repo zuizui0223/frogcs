@@ -11,10 +11,28 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/broad-sdm-cache
+          key: broad-species-sdm-1980-2015-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/three-guild-cache
+          key: naamp-three-guild-2001-2015-25km-v1
+      - name: Require original EarthEnv from authorized cache
+        run: |
+          mkdir -p poster_grid_cache
+          for n in 8 12; do
+            for d in /tmp/broad-sdm-cache /tmp/three-guild-cache; do
+              if [ -f "$d/earthenv_$n.tif" ]; then cp "$d/earthenv_$n.tif" "poster_grid_cache/consensus_full_class_$n.tif"; fi
+            done
+            test -s "poster_grid_cache/consensus_full_class_$n.tif" || { echo "Pinned EarthEnv class $n not in accessible caches"; exit 1; }
+          done
+          if [ -f /tmp/broad-sdm-cache/wc2.1_10m_bio.zip ]; then cp /tmp/broad-sdm-cache/wc2.1_10m_bio.zip poster_grid_cache/; fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install numpy pandas scipy scikit-learn rasterio shapely matplotlib threadpoolctl
+      - run: pip install numpy==2.2.6 pandas==2.2.3 scipy==1.15.3 scikit-learn==1.6.1 rasterio==1.4.3 shapely==2.1.2 matplotlib threadpoolctl
       - run: OPENBLAS_NUM_THREADS=1 python research/scripts/poster_sdm_grid.py
       - uses: actions/upload-artifact@v4
         with:
