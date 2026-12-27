@@ -1,7 +1,5 @@
 name: Poster SDM grid projection
 on:
-  push:
-    branches: [research/poster-sdm-grid-20261227]
   workflow_dispatch:
 permissions:
   contents: read
