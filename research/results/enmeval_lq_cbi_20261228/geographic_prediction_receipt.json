@@ -1,0 +1,47 @@
+{
+  "n_sites": 4248,
+  "n_routes": 432,
+  "bootstrap": 5000,
+  "vegetation_zero_count": 3742,
+  "vegetation_positive_count": 506,
+  "vegetation_positive_median_observed": 0.8002224357220792,
+  "vegetation_zero_rank": -0.3667419852683555,
+  "vegetation_positive_rank": 2.7128759898408195,
+  "other_guild_rank": 0,
+  "range": [
+    -1.2,
+    0.55
+  ],
+  "support": [
+    {
+      "guild": "Odonata",
+      "vegetation_stratum": "zero",
+      "n": 768,
+      "q10": -1.2285028394605881,
+      "q90": 1.489044928546322
+    },
+    {
+      "guild": "Odonata",
+      "vegetation_stratum": "positive",
+      "n": 73,
+      "q10": -1.595218887854499,
+      "q90": 1.6678771042474219
+    },
+    {
+      "guild": "Caudata",
+      "vegetation_stratum": "zero",
+      "n": 840,
+      "q10": -1.2537823476444456,
+      "q90": 1.5599906543374469
+    },
+    {
+      "guild": "Caudata",
+      "vegetation_stratum": "positive",
+      "n": 26,
+      "q10": -1.4515333845899923,
+      "q90": 0.5891757698686907
+    }
+  ],
+  "coefficient_replay_max_abs": 1.0380585280245214e-14,
+  "bootstrap_ci_replay_max_abs": 2.7478019859472624e-15
+}

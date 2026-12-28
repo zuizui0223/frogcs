@@ -90,7 +90,7 @@ The primary source selected 4,248 physical acoustic monitoring locations with re
 | *Scaphiopus hurterii* | 2 |
 | *Lithobates areolatus* | 1 |
 
-**Primary five-predictor MaxEnt SDMs (2026-12-28 revision).** We used R 4.5.0, ENMeval 2.0.6 and maxnet 0.1.4 ([ENMeval v2 documentation](https://jamiemkass.github.io/ENMeval/articles/ENMeval-2.0-vignette.html)). The primary analysis used the earlier five-predictor occurrence inputs and 4,000 geographically uniform background locations (four WorldClim variables and EarthEnv open water). A supplementary target-group sensitivity replaced the training background with spatially thinned records of other species in the same guild, excluding the focal species. This assesses sensitivity to shared sampling bias; the other species' distributions may themselves reflect different ecological conditions. Uniform was designated as the sole reporting primary after comparison of SDM variants, with the target-group results retained below. We fixed the feature class to LQ (linear and quadratic), and evaluated RM = 1, 2, 3, 4, 5 independently for each species/background using ENMeval's four-block latitude-then-longitude partition. We used partition-specific validation backgrounds, no occurrence addition to background and no clamping. All 110 candidates yielded CBI, validation AUC and OR10 in all four folds. Selection maximized mean validation CBI; ties used lower mean OR10, higher mean AUC, fewer nonzero coefficients and lower RM. Selection within LQ did not use acoustic outcomes; restricting the feature class was a post-hoc methodological choice after comparing SDM variants. Refit models used all eligible training records. Link-score percentiles used the same 4,000 uniform-background environments for both backgrounds; guild means used equal species weights. The spatial validation scores are selection metrics, not independent post-selection test estimates. They do not measure seasonal aquatic larval occupancy.
+**Primary five-predictor MaxEnt SDMs (2026-12-28 revision).** We used R 4.5.0, ENMeval 2.0.6 and maxnet 0.1.4 ([ENMeval v2 documentation](https://jamiemkass.github.io/ENMeval/articles/ENMeval-2.0-vignette.html)). The primary analysis used the earlier five-predictor occurrence inputs and 4,000 geographically uniform background locations (four WorldClim variables and EarthEnv open water). A supplementary target-group sensitivity replaced the training background with spatially thinned records of other species in the same guild, excluding the focal species. This assesses sensitivity to shared sampling bias; the other species' distributions may themselves reflect different ecological conditions. Uniform geographic estimates were designated as the sole primary after comparison of SDM variants and spatial scales; target-group and within-route results are retained below as sensitivities. This reporting decision was not preregistered. We fixed the feature class to LQ (linear and quadratic), and evaluated RM = 1, 2, 3, 4, 5 independently for each species/background using ENMeval's four-block latitude-then-longitude partition. We used partition-specific validation backgrounds, no occurrence addition to background and no clamping. All 110 candidates yielded CBI, validation AUC and OR10 in all four folds. Selection maximized mean validation CBI; ties used lower mean OR10, higher mean AUC, fewer nonzero coefficients and lower RM. Selection within LQ did not use acoustic outcomes; restricting the feature class was a post-hoc methodological choice after comparing SDM variants. Refit models used all eligible training records. Link-score percentiles used the same 4,000 uniform-background environments for both backgrounds; guild means used equal species weights. The spatial validation scores are selection metrics, not independent post-selection test estimates. They do not measure seasonal aquatic larval occupancy.
 
 | Background | Species | Candidates | Mean selected CBI | Mean selected AUC | Mean selected OR10 |
 |---|---:|---:|---:|---:|---:|
@@ -99,17 +99,38 @@ The primary source selected 4,248 physical acoustic monitoring locations with re
 
 [Candidate metrics](../research/results/enmeval_lq_cbi_20261228/candidate_metrics.csv), [fold metrics](../research/results/enmeval_lq_cbi_20261228/fold_metrics.csv), [selected models by species](../research/results/enmeval_lq_cbi_20261228/selected.csv), [code and reproduction instructions](../research/results/enmeval_lq_cbi_20261228/README.md).
 
-**Primary acoustic coefficients and supplementary background sensitivity.** We rank-standardized O, S, V and the strong-calling proportion at 4,248 sites, fitting all interactions among O, S and V. We recalculated ranks in each of 5,000 whole-route bootstrap resamples (432 routes; five batches of 1,000 draws). Within-route estimates demeaned the response and all regressors within route. Additional environmental sensitivity models included point and 3-km open water, combined survey-year 3-km herbaceous and woody wetland area fractions, and BIO1, BIO4, BIO12 and BIO15 as standardized main effects. All intervals are pointwise percentile intervals conditional on selected SDMs, without propagating SDM selection uncertainty or adjusting for multiplicity.
+**Primary geographic acoustic coefficients and supplementary background and spatial-scale sensitivities.** We rank-standardized O, S, V and the strong-calling proportion at 4,248 sites, fitting all interactions among O, S and V. We recalculated ranks in each of 5,000 whole-route bootstrap resamples (432 routes; five batches of 1,000 draws). Within-route estimates demeaned the response and all regressors within route. Additional environmental sensitivity models included point and 3-km open water, combined survey-year 3-km herbaceous and woody wetland area fractions, and BIO1, BIO4, BIO12 and BIO15 as standardized main effects. All intervals are pointwise percentile intervals conditional on selected SDMs, without propagating SDM selection uncertainty or adjusting for multiplicity.
 
-**Primary: uniform background (Figure 1).**
+**Primary: uniform background, geographic analysis (Figure 1a).**
 
-| Term | Geographic | Within route |
-|---|---:|---:|
-| O×S | −0.216 [−0.286, −0.146] | −0.107 [−0.191, −0.022] |
-| O×V | −0.085 [−0.121, −0.046] | −0.044 [−0.075, −0.011] |
-| S×V | +0.053 [0.003, 0.101] | +0.006 [−0.034, 0.049] |
-| O×S×V | +0.051 [0.013, 0.089] | +0.000 [−0.038, 0.043] |
-| S×V minus O×V | +0.138 [0.072, 0.200] | +0.050 [−0.001, 0.103] |
+| Term | Geographic |
+|---|---:|
+| O×S | −0.216 [−0.286, −0.146] |
+| O×V | −0.085 [−0.121, −0.046] |
+| S×V | +0.053 [0.003, 0.101] |
+| O×S×V | +0.051 [0.013, 0.089] |
+| S×V minus O×V | +0.138 [0.072, 0.200] |
+
+**Sensitivity only: uniform background, within-route analysis.**
+
+| Term | Within route |
+|---|---:|
+| O×S | −0.107 [−0.191, −0.022] |
+| O×V | −0.044 [−0.075, −0.011] |
+| S×V | +0.006 [−0.034, 0.049] |
+| O×S×V | +0.000 [−0.038, 0.043] |
+| S×V minus O×V | +0.050 [−0.001, 0.103] |
+
+Within-route O×S and O×V intervals excluded zero; the S×V and three-way estimates were close to zero and their intervals included zero. This spatial-scale sensitivity does not identify local pond-level causation.
+
+**Conditional predictions for Figure 1b,c (uniform geographic model).** We refitted the original eight-column regression (intercept, O, S, V, O×S, O×V, S×V, O×S×V) and replayed the same 5,000 whole-route bootstrap draws. The maximum absolute differences from the archived interaction point estimates and interval endpoints were 1.04×10⁻¹⁴ and 2.75×10⁻¹⁵. At the 3,742 zero-vegetation sites V had standardized midrank −0.366742; the upper observed median of the 506 positive sites was 0.800222% (V rank 2.712876). These two fixed V rank coordinates were used for display, with the other predator guild's rank held at zero. To avoid a full-range extrapolation, we intersected the focal guild's 10th–90th rank percentiles within zero/positive vegetation strata and within ±0.35 standardized rank of the other guild's mean; the corresponding stratum sample sizes were 768/73 for O and 840/26 for S. Rounding inwards to 0.05 gave a shared displayed range of −1.20 to +0.55. Positive vegetation support around the other guild's mean was sparse, especially for S; this heuristic does not guarantee joint support at every exact vegetation value. Prediction coordinates were fixed on the original standardized rank scale across resamples; pointwise percentile bands describe conditional fitted mean uncertainty, not prediction intervals or probabilities. These post-hoc visualizations are descriptive, not independent tests.
+
+| Guild | Vegetation 0% slope | Vegetation 0.80% slope | Slope difference (positive minus zero) |
+|---|---:|---:|---:|
+| Odonata | −0.048 [−0.114, 0.019] | −0.309 [−0.405, −0.207] | −0.261 [−0.374, −0.143] |
+| Caudata | −0.056 [−0.129, 0.017] | +0.107 [−0.042, 0.247] | +0.163 [0.009, 0.312] |
+
+The positive caudate slope itself is uncertain. The data show contrasting vegetation-associated slope shifts, not measured vegetation-mediated predation. [Curves and bands](../research/results/enmeval_lq_cbi_20261228/geographic_prediction_curves.csv), [slopes](../research/results/enmeval_lq_cbi_20261228/geographic_prediction_slopes.csv), [replay and support receipt](../research/results/enmeval_lq_cbi_20261228/geographic_prediction_receipt.json), [code](../research/results/enmeval_lq_cbi_20261228/predictions.py).
 
 **Sensitivity only: target-group background.**
 
@@ -1078,7 +1099,7 @@ Aggregate result tables are [inbo adjusted](../research/results/call_to_offsprin
 
 | Output | Independently source-backed panels / data | Original run or code |
 |---|---|---|
-| [Main Figure 1](figures/Figure1_Primary_Acoustic_Interactions.png) | Four primary geographic and within-route MaxEnt acoustic interactions under uniform background; target-group sensitivity tabulated in S2 | [Current coefficients](../research/results/enmeval_lq_cbi_20261228/formal_effects.csv); [earlier logistic paired sensitivity](../research/results/sdm_flooded_omission_20261111/coefficients.csv) |
+| [Main Figure 1](figures/Figure1_Primary_Acoustic_Interactions.png) | Four geographic MaxEnt acoustic interactions and conditional fitted predictions under uniform background; within-route and target-group sensitivities tabulated in S2 | [Current coefficients](../research/results/enmeval_lq_cbi_20261228/formal_effects.csv); [earlier logistic paired sensitivity](../research/results/sdm_flooded_omission_20261111/coefficients.csv) |
 | [Archived layout for main Figure 2](figures/Figure2_InteractionSignature_VsFrogAbundance.png) | Same-background 256-model vegetation 2×2 interaction; per-source predator-hazard share vs mean frog cohort | [New-seed 2×2 source CI](https://github.com/zuizui0223/frogcs/actions/runs/41408471121) |
 | [Main Figure 3](figures/Figure3_D_RateAndDevelopment_EDITORIAL.png) | Four-sign compatibility and frog cohorts in two disjoint structure samples across 27 rates (G8/G11), followed by the independent salamander arrival and duration comparison (P1) | [P1 source independent audit](https://github.com/zuizui0223/frogcs/actions/runs/41987600437) and [two plotted comparisons](https://github.com/zuizui0223/frogcs/actions/runs/41988533772) |
 | [Supplementary Figure S5 — previously main Figure 4](figures/Figure4_GenuineFinitePopulation_R4.png) | Same new-256-background genuine 80-year finite-N frog occupancy and factorial by q, movement, developmental context | [R4 source audit and three panels](https://github.com/zuizui0223/frogcs/actions/runs/41551412003) |
