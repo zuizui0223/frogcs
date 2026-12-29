@@ -79,3 +79,31 @@ for scope in ['core','entry','expanded']:
 save('portfolio.csv',rows)
 for r in rows:
     if r['initial']*r['uniform']<0 and r['stage'] in ['EL','LL']: print('uniform change',r)
+
+# Within-portfolio ranges and leave-one-species-out robustness. Across independent species scenarios.
+rob=[]
+for row in rows:
+    if row['scope']!='expanded' or row['n']<2:continue
+    stage=row['stage']
+    anchor=row['anchor']
+    names=row['species'].split('|')
+    vals=[]
+    for name in names:
+        ages=[r for r in source if r['species']==name and r['tier']!='conflict']
+        def run(r):
+            return statistics.mean(effect(stage,anchor+max(0,r['low']+(r['high']-r['low'])*(j+.5)/200-2.625)) for j in range(200))
+        vals.append(statistics.mean(map(run,ages)))
+    assert abs(statistics.mean(vals)-row['uniform'])<1e-10
+    loo=[statistics.mean(vals[:i]+vals[i+1:]) for i in range(len(vals))]
+    rob.append(dict(portfolio=row['portfolio'],stage=stage,anchor=anchor,n=len(names),mean=row['uniform'],minimum=min(loo),maximum=max(loo),opposite=sum(v*row['initial']<0 for v in loo)))
+save('omissions.csv',rob)
+import gzip
+with gzip.open('inputs/paired.csv.gz','rt') as f:
+    source_effects={(int(r['width']),r['stage'],r['profile'],int(r['source'])):float(r['net']) for r in csv.DictReader(f)}
+assert len(source_effects)==2*4*5*256
+for r in read('inputs/matched.csv'):
+    if int(r['width']) in (26,46) and r['profile']=='even' and r['odonate_shift']=='0':
+        for k,label in [('synchronized','sync'),('staggered','three')]:
+            estimate=statistics.mean(source_effects[int(r['width']),r['stage'],label,i] for i in range(256))
+            assert abs(estimate-float(r[k]))<1e-10
+print('All overlapping three- and five-pulse code comparisons agree')
