@@ -94,7 +94,7 @@ def main():
     corners=np.array(CORNERS)
     ref=reference['F_B'].to_numpy().reshape(len(src),8)[take]
 
-    pars,stages=pars[take],stages[take]
+    assert len(pars)==len(stages)==len(sub)==2048
     corners=np.array(CORNERS)
     rows=[]
     # Implementation order is early, median, late, first quartile, third quartile.
