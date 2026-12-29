@@ -1,0 +1,24 @@
+name: Match AECO reported windows to P1
+on:
+  push:
+    branches: [analysis/aeco-entry-grid-20261229]
+    paths: ['research/entry/times.csv','research/entry/join.py','.github/workflows/entry_match.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52547442363
+          github-token: ${{ github.token }}
+          name: entry-grid
+          path: out
+      - run: python research/entry/join.py out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched
+          path: out/
