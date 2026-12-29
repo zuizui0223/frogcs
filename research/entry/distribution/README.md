@@ -2,7 +2,7 @@
 
 ## Evidence
 
-The frozen AECO list contains 408 species. See coverage408.csv and ages.csv. Of 213 distinct search keys (including secondary accounts and related versions), Europe PMC returned 160 metadata records, 153 abstracts and 48 full text bodies. See screened.csv and the zero-based key in ../additions.csv. The automated flag is a triage aid with false positives. 22 flagged keys lack a final assessment. Unretrieved sources may contain additional data.
+The frozen AECO list contains 408 species. See coverage408.csv and ages.csv. Of 213 distinct search keys (including secondary accounts and related versions), Europe PMC returned 160 metadata records, 153 abstracts and 48 full text bodies. See screened.csv and the zero-based key in ../additions.csv. The automated flag is a triage aid with false positives. [Review of the 22 remaining hits](review22.csv) supersedes review_needed in the original screen. We found no further verified laying-to-entry pair in these flagged contexts. We combined the [BioC and abstract check](https://github.com/zuizui0223/frogcs/actions/runs/52555758110) with manual article and web checks. Some sources were available only in part. A rejected time token does not rule out other timings elsewhere in the study. Unretrieved sources may contain additional data.
 
 The main set combines 5 previous records, 3 additional species from the search and 5 via related literature. These include captive observations and foam exits. Time origins include mating and fertilization. Landing in open water is not always documented. Another 11 species contribute only to sensitivity tests. One conflicting nest label is excluded, 9 species are nest-bound and 374 are unresolved. Missing ages remain missing.
 
@@ -31,3 +31,11 @@ python research/scripts/entry_shape.py
 cp shape_output/paired.csv.gz pulse_output/matched.csv inputs/
 python research/entry/portfolio.py
 ```
+
+## Joint sensitivity to species and food webs
+
+[Actions replay](https://github.com/zuizui0223/frogcs/actions/runs/52555830854) and local results agreed byte for byte. Place effects.csv.gz from the grid run in the repository root and run `OPENBLAS_NUM_THREADS=1 python research/entry/uncertainty.py`. The script checks every portfolio mean against the previous integration. It draws 256 webs with replacement per replicate and resamples species independently within each portfolio, retaining all series of each selected species. Each stage uses paired webs within a replicate for baseline and shifted dates and across portfolios. Seed 194, 5,000 replicates, pointwise percentile intervals. Neither publication clustering nor phylogeny, calendar uncertainty or selective coverage is corrected. Singleton groups have no species variation.
+
+[Uncertainty](uncertainty.csv) shows 0 of 152 rows with baseline and shifted 95% intervals strictly on opposite sides of zero. Rows overlap and are not independent tests. At offset 10, the six species with nonfoam burrow proxies shift EL by −0.1059 [−0.1446, −0.0701] and LL by +0.1615 [+0.1189, +0.2069]. Final intervals include zero. Direction frequency is the fraction of draws with baseline in its original direction and final mean in the opposite direction. It is not a field probability. The 46-day shared-pond stress test answers a separate question.
+
+[Contrasts](contrasts.csv) compare the proxy schedules of those six species with eight branch-foam entry schedules in the same webs. Long-duration early predators yield lower vegetation effects under the burrow schedules at offsets 0 and 10. Long-duration late predators yield higher effects at both offsets. Short-duration early predators give different directions at the two offsets. The underlying data types and taxa differ between groups. The model changes arrival timing only and cannot identify a causal effect of nest construction.
