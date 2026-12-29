@@ -2,7 +2,7 @@ name: Paired species and food web uncertainty
 on:
   push:
     branches: [analysis/entry-distribution-20261230]
-    paths: ['research/entry/uncertainty.py','.github/workflows/entry_uncertainty.yml','research/entry/distribution/ages.csv']
+    paths: ['research/entry/interaction.py','research/entry/uncertainty.py','.github/workflows/entry_uncertainty.yml','research/entry/distribution/ages.csv']
 permissions:
   actions: read
   contents: read
@@ -18,9 +18,11 @@ jobs:
           github-token: ${{ github.token }}
       - run: python -m pip install numpy
       - run: OPENBLAS_NUM_THREADS=1 python research/entry/uncertainty.py
+      - run: OPENBLAS_NUM_THREADS=1 python research/entry/interaction.py
       - uses: actions/upload-artifact@v4
         with:
           name: uncertainty
           path: |
             uncertainty.csv
             contrasts.csv
+            interaction.csv
