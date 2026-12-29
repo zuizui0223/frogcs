@@ -35,6 +35,8 @@ for r in new:
     if r['days_low'] and r['endpoint']!='imposed_flood':
         add(r['species'],r['days_low'],r['days_high'],r['endpoint'],keys[int(r['id'])],
             {'water_move':'entry','foam_exit':'entry','gel_exit_conflict':'conflict'}.get(r['endpoint'],'sensitivity'))
+for r in read(root/'related.csv'):
+    add(r['species'],r['low'],r['high'],'related',r['source'],r['tier'])
 save('ages.csv',source)
 coverage=[]
 for sp,portfolio in pool.items():
@@ -52,23 +54,23 @@ def effect(stage,t):
     a=max(i for i in d if i<=t); b=min(i for i in d if i>=t)
     return grid[stage,a] if a==b else grid[stage,a]+(grid[stage,b]-grid[stage,a])*(t-a)/(b-a)
 rows=[]
-for scope in ['entry','expanded']:
-    data=[r for r in source if r['tier']=='entry' or (scope=='expanded' and r['tier']=='sensitivity')]
+for scope in ['core','entry','expanded']:
+    data=[r for r in source if (r['tier']=='entry' and (scope!='core' or r['kind']!='related')) or (scope=='expanded' and r['tier']=='sensitivity')]
     for grp in sorted(set(r['portfolio'] for r in data)):
         names=sorted(set(r['species'] for r in data if r['portfolio']==grp))
         subset=[[r for r in data if r['species']==s] for s in names]
         means=[statistics.mean((r['low']+r['high'])/2 for r in sets) for sets in subset]
         for anchor in (0,10,20):
             for stage in ['EL','LL','ES','LS']:
-                # 3 d, earliest entry, maps to 20 + anchor. Ages >133 unsupported.
+                # 2.625 d, earliest entry, maps to 20 + anchor. Ages >133 unsupported.
                 base=grid[stage,anchor]
                 def average(f):
                     return statistics.mean(statistics.mean(f(r) for r in sets) for sets in subset)
                 # For the earlier hatch-only proxy, hold entries before earliest anchor at baseline.
                 def score(r,u):
                     t=r['low']+(r['high']-r['low'])*u
-                    return effect(stage,anchor+max(0,t-3))
-                if max(r['high'] for sets in subset for r in sets)+anchor-3>130:continue
+                    return effect(stage,anchor+max(0,t-2.625))
+                if max(r['high'] for sets in subset for r in sets)+anchor-2.625>130:continue
                 rows.append(dict(scope=scope,portfolio=grp,n=len(names),species='|'.join(names),
                   median_species_midpoint=statistics.median(means),anchor=anchor,stage=stage,
                   initial=base,early=average(lambda r:score(r,0)),middle=average(lambda r:score(r,.5)),
