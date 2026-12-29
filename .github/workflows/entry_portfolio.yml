@@ -2,7 +2,7 @@ name: AECO 408 portfolio verification
 on:
   push:
     branches: [analysis/entry-distribution-20261230]
-    paths: ['.github/workflows/entry_portfolio.yml','research/entry/portfolio.py','research/entry/additions.csv']
+    paths: ['.github/workflows/entry_portfolio.yml','research/entry/portfolio.py','research/entry/additions.csv','research/entry/related.csv']
 permissions:
   actions: read
   contents: read
