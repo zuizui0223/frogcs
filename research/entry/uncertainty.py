@@ -7,6 +7,7 @@ ages=read("ages.csv")
 rng=np.random.default_rng(194)
 B=5000
 out=[]
+series={}
 for stage in ['EL','LL','ES','LS']:
     days=np.unique([int(x['delay']) for x in grid])
     webs=np.full((len(days),256),np.nan)
@@ -30,6 +31,7 @@ for stage in ['EL','LL','ES','LS']:
         S=weights@sp.T
         P=rng.multinomial(n,[1/n]*n,B)/n
         R=(P*S).sum(1)
+        series[stage,row["scope"],row["portfolio"],a]=(sp.mean(),R)
         y={k:row[k] for k in ['scope','portfolio','n','anchor','stage']}
         for label,v,z in [('base',base.mean(),A),('end',sp.mean(),R),('change',sp.mean()-base.mean(),R-A)]:
             y[label]=v
@@ -42,3 +44,15 @@ with open('uncertainty.csv','w') as f:
     w.writeheader()
     w.writerows(out)
 print(len(out),sum(r['opposed_intervals'] for r in out))
+
+pairs=[]
+for a in [0,10]:
+    for stage in ['EL','LL','ES','LS']:
+        u,U=series[stage,'entry','foam_leaf_branch',a]
+        v,V=series[stage,'expanded','nonfroth_constructed_burrow',a]
+        lo,hi=np.quantile(V-U,[.025,.975])
+        pairs.append([a,stage,u,v,v-u,lo,hi])
+with open('contrasts.csv','w') as f:
+    w=csv.writer(f)
+    w.writerow(['anchor','stage','foam_branch_entry8','nonfoam_burrow_proxy6','burrow_minus_branch','lo','hi'])
+    w.writerows(pairs)
