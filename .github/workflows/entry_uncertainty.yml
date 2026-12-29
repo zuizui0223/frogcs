@@ -21,4 +21,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: uncertainty
-          path: uncertainty.csv
+          path: |
+            uncertainty.csv
+            contrasts.csv
