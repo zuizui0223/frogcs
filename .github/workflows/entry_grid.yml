@@ -1,0 +1,23 @@
+name: AECO entry delay P1 replay
+on:
+  push:
+    branches: [analysis/aeco-entry-grid-20261229]
+    paths: ['research/scripts/entry_grid.py', '.github/workflows/entry_grid.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pandas==2.2.3 numba==0.61.2 scipy matplotlib
+      - run: python -u research/scripts/entry_grid.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: entry-grid
+          path: entry_output
