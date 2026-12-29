@@ -1,0 +1,36 @@
+name: AECO 408 portfolio verification
+on:
+  push:
+    branches: [analysis/entry-distribution-20261230]
+    paths: ['.github/workflows/entry_portfolio.yml','research/entry/portfolio.py','research/entry/additions.csv','research/entry/related.csv']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52551021680
+          name: audit
+          github-token: ${{ github.token }}
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52551341417
+          name: matched
+          github-token: ${{ github.token }}
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52552008228
+          name: shape
+          github-token: ${{ github.token }}
+          path: inputs
+      - run: python research/entry/portfolio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio
+          path: combined/
