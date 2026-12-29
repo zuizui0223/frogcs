@@ -46,3 +46,22 @@ for r in evidence:
 save('envelopes.csv',report)
 for a in [0,10,20,30]:
     print(a,[(r['species'],r['series'],r['stage'],r['first_pointwise_flip']) for r in report if r['anchor']==a and r['first_pointwise_flip']!=''])
+# Independent calendar scenarios, never simultaneous cohorts.
+import random,statistics
+rng=random.Random(20261229)
+boots=[[rng.randrange(256) for i in range(256)] for j in range(2000)]
+summary=[]
+for width in (45,46):
+    for stage in ('EL','LL'):
+        ids=sorted(effects[stage,0])
+        vals=[statistics.mean(effects[stage,d][k] for d in range(width+1)) for k in ids]
+        bs=sorted(sum(vals[i] for i in b)/256 for b in boots)
+        x=float(grid[stage,0]['mean'])
+        y=float(grid[stage,width]['mean'])
+        summary.append(dict(width=width,stage=stage,first=x,last=y,equal_day_average=statistics.mean(vals),low=bs[49],high=bs[1949],late_calendar_share_at_tie=x/(x-y)))
+save('calendar_weights.csv',summary)
+for stage in ['EL','LL','ES','LS']:
+    g=[v for (s,d),v in grid.items() if s==stage and d<=60]
+    for k,r in enumerate(g):
+        assert k==int(r['delay'])
+    print(stage,'first mean change',next((v['delay'] for v in g if float(v['mean'])*float(g[0]['mean'])<0),None))
