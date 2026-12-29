@@ -1,0 +1,21 @@
+# Direct water entry and vegetation contrasts
+
+## Eligibility
+
+Keep all 408 AECO species. 186 have a portfolio containing burrow, including mixed labels. A burrow label does not guarantee an aquatic larval stage. The direct comparison requires an age from oviposition to observed arrival in water. Separate hatching, foam escape, forced transfers, immersion dates, nest persistence and collection dates do not qualify. No verified burrow interval was available for the analysis. This is missing evidence, not evidence of no difference. See [coverage](strict_status.csv) and [selected exclusions](exclusions.csv).
+
+[Europe PMC replay](https://github.com/zuizui0223/frogcs/actions/runs/52555139656) returned 19 bodies and 2 abstracts out of the 22 remaining hits. Key 200 was unavailable. [Review](recheck.csv) amends the earlier screen for 34 and 150. The latter also describes a roughly five-day drop in background text for an already represented species. No new independent pair was established.
+
+[Search](https://github.com/zuizui0223/frogcs/actions/runs/52559591945) and [serial retries](https://github.com/zuizui0223/frogcs/actions/runs/52560247438) completed 75 batches per index. The 14 OpenAlex rate limits were resolved. Exact binomina in titles and abstracts yielded 601 keys (509 absent from the 213-key list) across 173 species. Among 186 burrow labels, 58 matched 214 keys including 184 new keys and 37 with time tokens. See [burrow links](burrow.csv) and [other links](remaining.csv). DOI and database keys can represent versions of one study. The old flag only records previous key membership. Retrieval was capped at 100 returns per batch and 25 batches reached that cap. The collection is a candidate list with targeted review, not a completed full-text census. The strict table selects the three explicit drop records from the prior ledger. New search hits require endpoint verification before inclusion.
+
+## Direct comparison
+
+[Biju et al. 2013](https://doi.org/10.11646/zootaxa.3636.2.3) report 8–12 days for single rolled leaf nests of R. lateralis and 4–6 days for multiple leaves in R. malabaricus and R. pseudomalabaricus. These records include captive development. Species and structures are confounded. [Sayyed 2013](https://www.academia.edu/5255060/) reports a 5–7 day drop for R. malabaricus. Only the extended sensitivity includes day 7.
+
+[Actions](https://github.com/zuizui0223/frogcs/actions/runs/52559931579) reproduced all four local tables byte for byte. [Bounds](bounds.csv) summarize [every pair](day_pairs.csv). We assign a common laying day of 20, 30 or 40 in P1 and add each age in whole days. These are exploratory calendars. No empirical frequency weights are assumed. Effects are vegetation 11 minus 00 in modeled log abundance. The comparison subtracts the multiple-leaf effect from the rolled-leaf effect. Predator start is day 0 or 40, duration 60 or 40 days. Odonate arrival stays at day 20. A positive difference indicates a larger effect, which may still be negative in both groups.
+
+For laying day 20 and 60-day predators all 15 pairs have negative early contrasts and positive late contrasts, retained in all 5,000 paired web bootstraps. The late-minus-early difference is at least 0.01569 among the 15 model means. Day 40 and 40-day predators fail this direction. Day pairs are scenarios, not independent biological replicates. The bootstrap resamples 256 model source IDs jointly and cannot quantify species, site or source uncertainty. The estimates compare single-arrival scenarios, not coexisting cohorts. No burrow proxy was used. These results cannot validate the earlier burrow ranking.
+
+## Replay
+
+From repository root, put effects.csv.gz from [the grid run](https://github.com/zuizui0223/frogcs/actions/runs/52547442363) in the working directory. Run `OPENBLAS_NUM_THREADS=1 python research/entry/strict.py` with NumPy installed. To rebuild search links, unpack the first and retry artifacts into newlit and retry respectively and run `python research/entry/strict/merge.py`. For live queries use `python research/entry/strict_search.py` and move search_out to newlit. The --retry option uses the archived rate-limit list. Live databases may change.
