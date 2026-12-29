@@ -1,0 +1,24 @@
+name: Auxiliary Dryad entry audit
+on:
+  push:
+    branches: [analysis/aeco-entry-grid-20261229]
+    paths: ['.github/workflows/entry_dryad.yml']
+permissions:
+  contents: read
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install openpyxl
+      - run: |
+          for path in downloads/file_stream/287709 api/v2/files/287709/download; do
+            curl -fsSL --max-time 40 "https://datadryad.org/$path" -o data.xlsx && unzip -tqq data.xlsx && break
+          done
+          sha256sum data.xlsx
+          python - <<'PY'
+          import openpyxl
+          for sheet in openpyxl.load_workbook('data.xlsx',read_only=True,data_only=True):
+              print(sheet.title,sheet.max_row)
+              for i,r in enumerate(sheet.values):
+                  if i<3:print([str(x)[:55] for x in r[:25]])
+          PY

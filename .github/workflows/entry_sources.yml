@@ -1,0 +1,20 @@
+name: Entry literature discovery
+on:
+  push:
+    branches: [analysis/aeco-entry-grid-20261229]
+    paths: ['.github/workflows/entry_sources.yml','research/entry/discover.py']
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python research/entry/discover.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery
+          path: |
+            audit.json
+            leads.csv
