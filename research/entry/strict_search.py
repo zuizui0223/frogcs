@@ -1,3 +1,4 @@
+import sys
 import csv,re,urllib.parse as up,urllib.request as req,json,time,concurrent.futures as cf
 from pathlib import Path
 p=Path('research/entry')
@@ -14,7 +15,7 @@ def ask(url,params):
 def run(job):
     kind,names=job
     q='('+' OR '.join('"'+n+'"' for n in names)+') AND (tadpole OR tadpoles OR hatching OR oviposition OR larvas OR girinos) AND (nest OR flood OR flooded OR hatching OR burrow OR embryos OR ninho)'
-    time.sleep(.6)
+    time.sleep(3 if '--retry' in sys.argv else .6)
     if kind=='oa':
         rows,status=ask('https://api.openalex.org/works',{'search':q,'per_page':100,'select':'id,doi,title,abstract_inverted_index,open_access'})
     else:
@@ -36,7 +37,9 @@ for group in [True,False]:
     k=4 if group else 8
     for i in range(0,len(names),k):
         for kind in ['oa','epmc']:jobs.append((kind,names[i:i+k]))
-with open(out/'queries.csv','w') as a,open(out/'leads.csv','w') as b,cf.ThreadPoolExecutor(3) as ex:
+if '--retry' in sys.argv:
+    jobs=[('oa',r['species'].split('|')) for r in csv.DictReader(open(p/'strict/queries.csv')) if '429' in r['status']]
+with open(out/'queries.csv','w') as a,open(out/'leads.csv','w') as b,cf.ThreadPoolExecutor(1 if '--retry' in sys.argv else 3) as ex:
     u,v=csv.writer(a),csv.writer(b)
     u.writerow(['index','species','status','returned','links'])
     v.writerow(['species','key','title','tokens','old','pmcid','index'])
