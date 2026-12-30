@@ -1,21 +1,29 @@
 # frogcs — カエルの発声・植生・三者関係
 
-現在の研究は、北米4,248地点の発声パターンのマクロ解析と、カエル・ヤゴ・有尾類の機構シミュレーションを組み合わせるものです。
+北米4,248地点のカエルの発声パターンと、カエル・ヤゴ・有尾類の段階構造をもつ食物網モデルに関する研究資料です。観測データ、機構モデル、解析コード、図表、文献と再現手順を整理しています。
 
-## Ecology Letters 統合稿（共著者確認用・未投稿）
+## 研究の参考資料
 
 **Relative developmental timing can reverse the demographic effects of habitat-mediated predation**
 
-投稿順は Ecology Letters（Letter）→ The American Naturalist（Major Article、ELで不採択の場合のみ）。[投稿方針と切替条件](submission/ecology_letters_20261108/SUBMISSION_ROUTE_20261202.md)。著者承認、利用許諾、研究専用DOIと査読アクセスは未確定。
+- [研究原稿・図表のドラフト](editorial/)
+- [補足方法と解析結果](editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md)
+- [一次文献とデータ・コードの出典](editorial/DATA_CODE_AND_REFERENCE_PROVENANCE_2026-11-06.md)
+- [再現コード・研究資料の案内](research/README.md)
 
-- [統合稿本文と図の説明](editorial/MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md)
-- [補足資料](editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md)
-- [タイトルページ](submission/ecology_letters_20261108/TITLE_PAGE_CD_AUTHOR_REVIEW.md)と[共著者の確認事項](submission/ecology_letters_20261108/COAUTHOR_REVIEW_AND_SUBMISSION_APPROVAL_REQUEST.md)
-- [データ・コードの出典、寄託準備、査読者アクセスの確認事項](submission/ecology_letters_20261108/DATA_CODE_DOI_ARCHIVE_PREFLIGHT_20261109.md)
+本リポジトリは研究内容・手法・解析結果の参考資料として利用できます。
 
-本文のファイル名は作成日の11月9日を保持している。11月28日の整合版に、広域の鳴き声解析と食物網モデルの関係を明確にする原稿編集を加えた。モデルでは野外と同じ向きの関連が生じても、植生がカエルの個体群に利益をもたらすとは限らず、損得は捕食者と獲物の相対的な発育時期で変わる。
+## 主な研究結果
+
+モデルでは野外と同じ向きの関連が生じても、植生がカエルの個体群に利益をもたらすとは限らず、損得は捕食者と獲物の相対的な発育時期で変わる。
 
 主解析は一様背景（Uniform）の広域解析のみに一本化し、捕食者適合度をENMeval（MaxEnt/maxnet、LQ固定、RM 1〜5、空間4分割の平均検証CBI最大）で推定した（[選択・再解析・再現コード](research/results/enmeval_lq_cbi_20261228/README.md)、[主図1](editorial/figures/Figure1_Primary_Acoustic_Interactions.png)）。広域解析の4つの交互作用の95%区間が全て0を外れ、冠水植生との交互作用の群間差は+0.138 [0.072, 0.200]となった。気候・開放水面・湿地面積を加えても4方向を維持した。モデル推定値による交互作用プロット（冠水植生0%と0.80%）を主図1に追加した。路線内・背景選択による感度と不確実性、従来のロジスティック解析・年別土地被覆・野外予測は補足資料に収録した。モデルの4符号目標およびシミュレーション結果は変更しない。
+
+## 追加検証・作業中の参考資料（2026年12月30日）
+
+- [広域SDMの更新と交互作用図（#192）](https://github.com/zuizui0223/frogcs/pull/192)：一様背景、LQ、RM 1〜5、空間ブロック検証CBIによる選択。4つの方向を維持した原稿更新ブランチ。路線内・別背景は感度分析。
+- [繁殖構造と水中加入時期の探索（#193）](https://github.com/zuizui0223/frogcs/pull/193)：固定408種を対象に公開文献を探索し、加入遅延のモデル感度を検討。
+- [加入時期の分布・共存捕食者の追加解析（#194）](https://github.com/zuizui0223/frogcs/pull/194)：分散加入と捕食者の時期による応答差を検討。加入時期の根拠は限定され、繁殖構造間の一般的な利益逆転は未実証。探索的参考資料として区別する。
 
 ## 過去の稿と解析結果
 
@@ -62,4 +70,4 @@
 
 旧稿・途中段階の機構解釈・完了した旧計画は[legacy](legacy/README.md)へ整理しました。最新の結論と混ぜて読まないでください。全結果と失敗例は保持しています。
 
-旧RC6論文の`paper/`、`submission/`、`revision/`、`provenance/`および再現コードは凍結された別の科学パッケージです。現在の投稿原稿ではありません。検証・CI・原資料の参照先として使われているため、この整理では物理パスを維持しました。[旧READMEの原本](legacy/frozen_navigation_20261026/README.md)は履歴資料として保存しています。
+旧RC6論文の`paper/`、`submission/`、`revision/`、`provenance/`および再現コードは凍結された別の科学パッケージです。現在の研究資料とは別に扱います。検証・CI・原資料の参照先として使われているため、この整理では物理パスを維持しました。[旧READMEの原本](legacy/frozen_navigation_20261026/README.md)は履歴資料として保存しています。
