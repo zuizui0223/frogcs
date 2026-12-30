@@ -211,12 +211,14 @@ def figure3(out):
     ax.set_title("C   Salamander arrival × aquatic duration reverses benefit",loc="left",weight="bold")
     ax=axes[1,1]
     y=np.array([13.28,10.94,9.38,2.34])
-    ax.bar(range(4),y,alpha=.75)
+    low=np.array([8.59,6.25,5.47,.78]); hi=np.array([17.97,16.02,13.28,4.30])
+    ax.errorbar(range(4),y,yerr=np.vstack((y-low,hi-y)),fmt="o",capsize=3,ms=7)
+    ax.axhline(0,color="0.45",lw=1)
     ax.set_xticks(range(4),groups,rotation=18)
     ax.set_ylabel("Change in four-sign compatibility (percentage points)")
-    ax.set_ylim(0,16)
+    ax.set_ylim(-1,21)
     ax.set_title("D   Largest benefit yields smallest signature gain",loc="left",weight="bold")
-    ax.text(.02,.94,"Late/short to early/long: 124 of 256 webs switched from\nloss to benefit. None switched from benefit to loss.",
+    ax.text(.02,.98,"Late/short to early/long: 124 of 256 webs switched from\nloss to benefit; none reversed.",
             transform=ax.transAxes,va="top",fontsize=8,bbox={"facecolor":"white","alpha":.8,"edgecolor":"none"})
     fig.suptitle("Effects of vegetation across food webs and salamander schedules",
                  y=1.02,fontsize=12,weight="bold")

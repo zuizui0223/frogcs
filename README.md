@@ -6,7 +6,9 @@
 
 **Relative developmental timing can reverse the demographic effects of habitat-mediated predation**
 
-- [研究原稿・図表のドラフト](editorial/)
+- [研究原稿（2026年12月30日改訂）](editorial/MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md)
+- [主図1：広域の交互作用](editorial/figures/Figure1_Primary_Acoustic_Interactions.png)・[主図2：植生の二機能](editorial/figures/Figure2_VegetationAndPredatorHazards_EDITORIAL.png)・[主図3：発育時期と個体群量](editorial/figures/Figure3_D_RateAndDevelopment_EDITORIAL.png)
+- [発育時期の一次文献・根拠の照合](editorial/DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md)
 - [補足方法と解析結果](editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md)
 - [一次文献とデータ・コードの出典](editorial/DATA_CODE_AND_REFERENCE_PROVENANCE_2026-11-06.md)
 - [再現コード・研究資料の案内](research/README.md)
@@ -17,7 +19,7 @@
 
 モデルでは野外と同じ向きの関連が生じても、植生がカエルの個体群に利益をもたらすとは限らず、損得は捕食者と獲物の相対的な発育時期で変わる。
 
-捕食者の適合度を冠水植生を使わずに推定すると、広域解析の4つの交互作用の符号は、背景地点の選び方を変えても一致した。均一に背景地点を選んだ場合には4つの95%区間がすべてゼロを外れた。同じ捕食者群の他種の記録地点を背景とした場合には、トンボと有尾類の適合度の交互作用だけがゼロを外れた。翌季への持ち越しの解析は補足資料に収録した。
+主解析は一様背景（Uniform）の広域解析のみに一本化し、捕食者適合度をENMeval（MaxEnt/maxnet、LQ固定、RM 1〜5、空間4分割の平均検証CBI最大）で推定した（[選択・再解析・再現コード](research/results/enmeval_lq_cbi_20261228/README.md)、[主図1](editorial/figures/Figure1_Primary_Acoustic_Interactions.png)）。広域解析の4つの交互作用の95%区間が全て0を外れ、冠水植生との交互作用の群間差は+0.138 [0.072, 0.200]となった。気候・開放水面・湿地面積を加えても4方向を維持した。モデル推定値による交互作用プロット（冠水植生0%と0.80%）を主図1に追加した。路線内・背景選択による感度と不確実性、従来のロジスティック解析・年別土地被覆・野外予測は補足資料に収録した。モデルの4符号目標およびシミュレーション結果は変更しない。
 
 ## 追加検証・作業中の参考資料（2026年12月30日）
 

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+import os
 import subprocess
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
@@ -14,14 +15,16 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 # The source-data and figure links identify the exact repository version reviewed.
-ARCHIVE_URL = (
-    "https://github.com/zuizui0223/frogcs/blob/"
-    "acd13642344e11dbfc29b3b517aa941ec52bf252/"
-)
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE_REF = os.environ.get("FROGCS_SOURCE_REF") or subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+).strip()
+if not re.fullmatch(r"[a-f0-9]{40}", SOURCE_REF):
+    raise ValueError("Use an exact manuscript source commit SHA")
+ARCHIVE_URL = f"https://github.com/zuizui0223/frogcs/blob/{SOURCE_REF}/"
 MARKDOWN_LINK = re.compile(r"(!?\[[^\]\n]*?\])\(([^()\s]+)\)")
 ARTICLE_TITLE = (
-    "Predator timing can reverse vegetation effects on frog offspring in "
-    "food-web models motivated by continental calling patterns"
+    "Relative developmental timing can reverse the demographic effects of habitat-mediated predation"
 )
 
 
@@ -29,7 +32,7 @@ def _prepare_markdown(source: Path, repo: Path) -> str:
     text = source.read_text(encoding="utf-8")
     # This Word file can be opened independently of the adjacent manuscript.
     text = text.replace(
-        "Accompanies the [Ecology Letters main text](MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md).",
+        "Accompanies the [main text](MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md).",
         f"*{ARTICLE_TITLE}*",
     )
     text = text.replace(r"\`", "`")

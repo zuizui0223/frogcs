@@ -2,6 +2,10 @@
 
 **6 November 2026 · R1–R4, P1 and G6 integrated manuscript · author-side review record**
 
+## 30 December 2026 update
+
+The [current manuscript](MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md) uses the [Uniform geographic MaxEnt/ENMeval update](../research/results/enmeval_lq_cbi_20261228/README.md). The [developmental-timing reference audit](DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md) documents six additional literature records and the limits of borrowing evidence from independent experiments. The historical source records below are retained; no new restricted data or archival DOI are claimed.
+
 ## 1. Current evidence and availability statement
 
 The [main text](MAIN_TEXT_R1_R4_SUBMISSION_CANDIDATE_2026-11-05.md), [Supplementary Methods](SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md) and [verified reference list](REFERENCES_R1_R4_P1_G6_2026-11-06.md) form one review package. This update adds primary citations, describes the actual occurrence-model implementation, resolves the analytical survey period and preserves the original numerical inputs used by the existing claim auditor. It does not refit ecological models or replace the reported positive and negative findings. The earlier [P1–G6 integration record](P1_G6_INTEGRATION_RECORD_2026-11-06.md) remains a historical checkpoint at public commit `f96b8653a50321f849c344954f7c01d47aba3d8f`; its word counts are not the counts of this revised version.
