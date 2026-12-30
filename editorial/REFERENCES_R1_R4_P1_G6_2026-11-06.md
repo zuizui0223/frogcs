@@ -1,6 +1,6 @@
 # Primary references — R1–R4, P1 and G4–G7
 
-**Original 19 journal/data sources were registered before this revision. A targeted 9 November 2026 review of historical and 2025–2026 aquatic predator, vegetation and phenology literature added 16 source-checked records, yielding 35 entries, supplemented on 11 November by three primary studies on calling phenology, recruitment and trophic reversal; Glorioso & Waddle (2025) USGS data release is also appended automatically by the Word builder.** The extended literature novelty claim/evidence matrix is in [the 2026-11-09 independent audit](EL_PRIMARY_LITERATURE_AND_NOVELTY_AUDIT_2026-11-09.md). Individual papers support distinct predator, refuge, foraging and timing elements; none independently calibrates the composite NAAMP model. G7 natural-history accounts and dataset attributions remain separately logged. Journal-specific final style and author approval are outstanding.
+**Original 19 journal/data sources were registered before this revision. A targeted 9 November 2026 review of historical and 2025–2026 aquatic predator, vegetation and phenology literature added 16 source-checked records, yielding 35 entries, supplemented on 11 November by three primary studies on calling phenology, recruitment and trophic reversal; Glorioso & Waddle (2025) USGS data release is also appended automatically by the Word builder. A 30 December revision adds six verified sources (three PAYOFF-linked developmental-transition studies, a foraging-structure experiment, and two MaxEnt/ENMeval references), giving 44 registry entries plus the appended USGS release.** The extended literature novelty claim/evidence matrix is in [the 2026-11-09 independent audit](EL_PRIMARY_LITERATURE_AND_NOVELTY_AUDIT_2026-11-09.md). Individual papers support distinct predator, refuge, foraging and timing elements; none independently calibrates the composite NAAMP model. G7 natural-history accounts and dataset attributions remain separately logged. Journal-specific final style and author approval are outstanding.
 
 Alford, R. A., & Wilbur, H. M. (1985). Priority Effects in Experimental Pond Communities: Competition between Bufo and Rana. *Ecology, 66(4), 1097–1105*. [10.2307/1939161](https://doi.org/10.2307/1939161).
 
@@ -38,6 +38,8 @@ Holt, R. D., & Polis, G. A. (1997). A theoretical framework for intraguild preda
 
 Hossie, T. J., & Murray, D. L. (2010). You can’t run but you can hide: refuge use in frog tadpoles elicits density-dependent predation by dragonfly larvae. *Oecologia, 163(2), 395–404*. [10.1007/s00442-010-1568-6](https://doi.org/10.1007/s00442-010-1568-6).
 
+Kass, J. M., Muscarella, R., Galante, P. J., Bohl, C., Buitrago-Pinilla, G. E., Boria, R. A., Soley-Guardia, M., & Anderson, R. P. (2021). ENMeval 2.0: Redesigned for customizable and reproducible modeling of species’ niches and distributions. *Methods in Ecology and Evolution, 12(9), 1602–1608*. [10.1111/2041-210X.13628](https://doi.org/10.1111/2041-210X.13628).
+
 Kishida, O., Trussell, G. C., & Nishimura, K. (2009). Top-down effects on antagonistic inducible defense and offense. *Ecology, 90(5), 1217–1226*. [10.1890/08-0238.1](https://doi.org/10.1890/08-0238.1).
 
 Klecka, J., & Boukal, D. S. (2014). The effect of habitat structure on prey mortality depends on predator and prey microhabitat use. *Oecologia, 176(1), 183–191*. [10.1007/s00442-014-3007-6](https://doi.org/10.1007/s00442-014-3007-6).
@@ -46,11 +48,15 @@ Kloskowski, J., Nieoczym, M., & Stryjecki, R. (2020). Between-habitat distributi
 
 McCoy, M. W., Stier, A. C., & Osenberg, C. W. (2012). Emergent effects of multiple predators on prey survival: the importance of depletion and the functional response. *Ecology Letters, 15(12), 1449–1456*. [10.1111/ele.12005](https://doi.org/10.1111/ele.12005).
 
+Michel, M. J., & Adams, M. M. (2009). Differential effects of structural complexity on predator foraging behavior. *Behavioral Ecology, 20(2), 313–317*. [10.1093/beheco/arp005](https://doi.org/10.1093/beheco/arp005).
+
 Mocq, J., Soukup, P. R., Näslund, J., & Boukal, D. S. (2021). Disentangling the nonlinear effects of habitat complexity on functional responses. *Journal of Animal Ecology, 90(6), 1525–1537*. [10.1111/1365-2656.13473](https://doi.org/10.1111/1365-2656.13473).
 
 Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, E. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research, 12, 2825–2830*. [Primary JMLR article](https://jmlr.org/papers/v12/pedregosa11a.html).
 
 Phillips, S. J., Dudík, M., Elith, J., Graham, C. H., Lehmann, A., Leathwick, J., & Ferrier, S. (2009). Sample selection bias and presence-only distribution models: implications for background and pseudo-absence data. *Ecological Applications, 19(1), 181–197*. [10.1890/07-2153.1](https://doi.org/10.1890/07-2153.1).
+
+Phillips, S. J., Anderson, R. P., Dudík, M., Schapire, R. E., & Blair, M. E. (2017). Opening the black box: an open-source release of Maxent. *Ecography, 40(7), 887–893*. [10.1111/ecog.03049](https://doi.org/10.1111/ecog.03049).
 
 Poelen, J. H., Simons, J. D., & Mungall, C. J. (2014). Global biotic interactions: An open infrastructure to share and analyze species-interaction datasets. *Ecological Informatics, 24, 148–159*. [10.1016/j.ecoinf.2014.08.005](https://doi.org/10.1016/j.ecoinf.2014.08.005).
 
@@ -70,11 +76,17 @@ Urushihara, R., & Takatsu, K. (2026). Non-consumptive effects of predators on pr
 
 Warfe, D. M., & Barmuta, L. A. (2004). Habitat structural complexity mediates the foraging success of multiple predator species. *Oecologia, 141(1), 171–178*. [10.1007/s00442-004-1644-x](https://doi.org/10.1007/s00442-004-1644-x).
 
+Warkentin, K. M. (2000). Wasp predation and wasp-induced hatching of red-eyed treefrog eggs. *Animal Behaviour, 60(4), 503–510*. [10.1006/anbe.2000.1508](https://doi.org/10.1006/anbe.2000.1508).
+
+Warkentin, K. M. (2005). How do embryos assess risk? Vibrational cues in predator-induced hatching of red-eyed treefrogs. *Animal Behaviour, 70(1), 59–71*. [10.1016/j.anbehav.2004.09.019](https://doi.org/10.1016/j.anbehav.2004.09.019).
+
 Werner, E. E., & Peacor, S. D. (2003). A review of trait-mediated indirect interactions in ecological communities. *Ecology, 84(5), 1083–1100*. [10.1890/0012-9658(2003)084[1083:AROTII]2.0.CO;2](https://doi.org/10.1890/0012-9658%282003%29084%5B1083%3AAROTII%5D2.0.CO%3B2).
 
 Wilbur, H. M. (1997). Experimental ecology of food webs: complex systems in temporary ponds. *Ecology, 78(8), 2279–2302*. [10.1890/0012-9658(1997)078[2279:EEOFWC]2.0.CO;2](https://doi.org/10.1890/0012-9658%281997%29078%5B2279%3AEEOFWC%5D2.0.CO%3B2).
 
 Wilbur, H. M., & Fauth, J. E. (1990). Experimental aquatic food webs: interactions between two predators and two prey. *The American Naturalist, 135(2), 176–204*. [10.1086/285038](https://doi.org/10.1086/285038).
+
+Willink, B., Palmer, M. S., Landberg, T., Vonesh, J. R., & Warkentin, K. M. (2014). Environmental context shapes immediate and cumulative costs of risk-induced early hatching. *Evolutionary Ecology, 28*, 103–116. [10.1007/s10682-013-9661-z](https://doi.org/10.1007/s10682-013-9661-z).
 
 Zurell, D., Berger, U., Cabral, J. S., Jeltsch, F., Meynard, C. N., Münkemüller, T., Nehrbass, N., Pagel, J., Reineking, B., Schröder, B., & Grimm, V. (2010). The virtual ecologist approach: simulating data and observers. *Oikos, 119(4), 622–635*. [10.1111/j.1600-0706.2009.18284.x](https://doi.org/10.1111/j.1600-0706.2009.18284.x).
 
@@ -93,5 +105,6 @@ Taxon keys and fixed analytical groups are recorded in the [G7 evidence table](.
 ## Reference-manager and audit files
 
 - [BibTeX records](REFERENCES_R1_R4_P1_G6_2026-11-06.bib)
-- [Verified metadata, primary sources and claim limits](../research/results/submission_references_20261106/verified_references.json)
+- [30 December developmental-transition and SDM reference audit](DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md)
+- [Historical verified metadata, primary sources and claim limits](../research/results/submission_references_20261106/verified_references.json)
 - [All 60 contributing GBIF dataset citations and licenses](../research/results/regional_species_pool_20261026/gbif_dataset_attribution.csv)

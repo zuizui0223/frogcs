@@ -15,6 +15,7 @@ SI = ROOT / "editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md"
 REFS = ROOT / "editorial/REFERENCES_R1_R4_P1_G6_2026-11-06.md"
 BIB = ROOT / "editorial/REFERENCES_R1_R4_P1_G6_2026-11-06.bib"
 NOVELTY = ROOT / "editorial/EL_PRIMARY_LITERATURE_AND_NOVELTY_AUDIT_2026-11-09.md"
+TIMING_AUDIT = ROOT / "editorial/DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md"
 COVER = PREP / "COVER_LETTER_CD_AUTHOR_REVIEW.md"
 TITLE = PREP / "TITLE_PAGE_CD_AUTHOR_REVIEW.md"
 SRCFIG = ROOT / "editorial/figures"
@@ -37,7 +38,7 @@ def verify() -> tuple[str, str, str, int, int]:
     body = main.split("## Introduction\n",1)[1].split("## Figure legends",1)[0]
     aw, mw = len(abs_text.split()), len(body.split())
     assert 0 < aw <= 150 and 3000 <= mw <= 5000, (aw,mw)
-    assert all(term in abs_text for term in ("2.71 and 2.75", "0.040 and 0.041", "exploratory 40-day tadpole delay", "predator–prey developmental timing", "uniform sampling", "target-group sampling", "interval included zero"))
+    assert all(term in abs_text for term in ("2.71 and 2.75", "0.040 and 0.041", "exploratory 40-day tadpole delay", "predator–prey developmental timing", "attenuated the negative odonate–caudate interaction", "two long-duration contrasts"))
     title = main.splitlines()[0].removeprefix("# ")
     assert title == "Relative developmental timing can reverse the demographic effects of habitat-mediated predation"
     assert f"**Title:** {title}" in TITLE.read_text(encoding="utf-8")
@@ -67,7 +68,7 @@ def verify() -> tuple[str, str, str, int, int]:
     assert "647 canonical structures versus 712" not in main.split("## Introduction",1)[0]
     assert "Supplementary Methods S20 and S22" in main and "S20, S22" in main
     assert "S21" in main and "Supplementary Methods S21." in si
-    for token in ["−0.171", "−0.086", "+0.062", "+0.042", "794 (3.97%)",
+    for token in ["−0.216", "−0.085", "+0.053", "+0.051", "794 (3.97%)",
                   "2.705", "2.754", "124", "0.1163", "0.1864"]:
         assert token in main, token
     scientific = main.split("## Evidence, reproducibility and status",1)[0]
@@ -84,18 +85,26 @@ def verify() -> tuple[str, str, str, int, int]:
         ("McCoy, M. W.", "10.1111/ele.12005"),
         ("Baker, R. S.", "10.1111/1365-2656.70083"),
         ("Urushihara, R.", "10.1111/fwb.70223"),
+        ("Kass, J. M.", "10.1111/2041-210X.13628"),
+        ("Phillips, S. J.", "10.1111/ecog.03049"),
+        ("Michel, M. J.", "10.1093/beheco/arp005"),
+        ("Warkentin, K. M.", "10.1006/anbe.2000.1508"),
+        ("Warkentin, K. M.", "10.1016/j.anbehav.2004.09.019"),
+        ("Willink, B.", "10.1007/s10682-013-9661-z"),
     ]
     for author, doi in required_literature:
         assert author in refs and doi in refs, (author,doi)
     ref_block = refs.split("Alford, R. A.", 1)[1].split(
         "## G7 natural-history accounts", 1)[0]
-    # Count the 38 actual bibliography paragraphs, not journal footnotes.
+    # Count the 44 bibliography paragraphs, not journal footnotes.
     all_refs = "Alford, R. A." + ref_block
     entries = [p for p in all_refs.strip().split("\n\n") if p.strip()]
-    assert len(entries) == 38, (len(entries), "Reference registry mismatch")
+    assert len(entries) == 44, (len(entries), "Reference registry mismatch")
     bib_keys = re.findall(r"@\w+\{([^,]+),", BIB.read_text(encoding="utf-8"))
-    assert len(bib_keys) == len(set(bib_keys)) == 38
-    assert NOVELTY.is_file()
+    assert len(bib_keys) == len(set(bib_keys)) == 44
+    assert NOVELTY.is_file() and TIMING_AUDIT.is_file()
+    assert all(token in main for token in ("16.3 percentage points", "7.1 points", "9.0–53.5 points", "15 of 17", "Michel & Adams, 2009"))
+    assert "their break-even thresholds are not used in this manuscript" in si
     assert (PREP / "CLAIM_EVIDENCE_REVIEWER_CHECKLIST_20261109.md").is_file()
     assert (PREP / "DATA_CODE_DOI_ARCHIVE_PREFLIGHT_20261109.md").is_file()
     assert all(s in main for s in ("Warfe & Barmuta, 2004", "McCoy et al., 2012", "Urushihara & Takatsu, 2026"))
@@ -104,7 +113,22 @@ def verify() -> tuple[str, str, str, int, int]:
     assert "Baker et al., 2025" in main
     assert f"{mw:,} words" in TITLE.read_text(encoding="utf-8")
     assert f"{aw} words" in TITLE.read_text(encoding="utf-8")
-    assert "**References:** 39" in TITLE.read_text(encoding="utf-8")
+    assert "**References:** 45" in TITLE.read_text(encoding="utf-8")
+    # Current primary numerical source audit, independent of historical values.
+    import csv
+    source = ROOT / "research/results/enmeval_lq_cbi_20261228"
+    with (source / "formal_effects.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    raw = {x["term"]: x for x in rows if x["background"]=="uniform" and x["model"]=="raw"}
+    expected = {"O:S":(-.216,-.286,-.146), "O:V":(-.085,-.121,-.046), "S:V":(.053,.003,.101), "O:S:V":(.051,.013,.089), "SV-OV":(.138,.072,.200)}
+    for key, vals in expected.items():
+        assert tuple(round(float(raw[key][x]),3) for x in ("beta","lo","hi"))==vals
+    with (source / "geographic_prediction_slopes.csv").open() as f:
+        slopes = {x["guild"]:x for x in csv.DictReader(f) if x["vegetation"]=="positive_minus_zero"}
+    assert tuple(round(float(slopes["Odonata"][x]),3) for x in ("slope","lo","hi"))==(-.261,-.374,-.143)
+    assert tuple(round(float(slopes["Caudata"][x]),3) for x in ("slope","lo","hi"))==(.163,.009,.312)
+    for interval in ("+13.28 pp [+8.59, +17.97]", "+10.94 pp [+6.25, +16.02]", "+9.38 pp [+5.47, +13.28]", "+2.34 pp [+0.78, +4.30]"):
+        assert interval in si
     return main, si, refs, aw, mw
 
 def insert_main_figures(docx_path: Path, figures: list[Path]) -> None:
@@ -154,7 +178,7 @@ def build():
         re.sub(r"(?m)^\*\*C \(observation\) → D \(mechanism\) author-review candidate[^\n]*\n+",
                "",main),refs)
     final_reference_text = review_main.split("\n## References\n\n",1)[1]
-    assert len([r for r in final_reference_text.strip().split("\n\n") if r.strip()]) == 39
+    assert len([r for r in final_reference_text.strip().split("\n\n") if r.strip()]) == 45
     supplementary_sources = [
         "g6_observation_context_20261106/G6_field_mechanism_context_diagnostic.png",
         "g7_trait_composition_20261106/G7_trait_composition_bridge.png",
@@ -257,6 +281,7 @@ def build():
     for file in ADMIN:
         shutil.copyfile(file, OUT/file.name)
     shutil.copyfile(NOVELTY, OUT / "PRIMARY_LITERATURE_NOVELTY_AUDIT_20261109.md")
+    shutil.copyfile(TIMING_AUDIT, OUT / TIMING_AUDIT.name)
     shutil.copyfile(BIB, OUT / "VERIFIED_REFERENCES_20261109.bib")
 
     figs=OUT/"figures"
@@ -273,11 +298,13 @@ def build():
     (figs / archived_figure2.name).unlink(missing_ok=True)
     shutil.copyfile(originalR4,figs/"Supplementary_Figure_S5_R4_ORIGINAL.png")
 
-    # Figure 3 is a publication layout of previously audited G8/G11/P1 values.
-    sys.path.insert(0,str(ROOT/"research/scripts"))
-    from build_bcd_editorial_figures_20261108 import figure2, figure3
-    figure2(figs)
-    figure3(figs)
+    # Copy the canonical, source-checked figures used in this revision. The
+    # plotting scripts remain available for numerical/visual replay. The exact
+    # publication image bytes are identical between the repository and Word.
+    for name in ("Figure2_VegetationAndPredatorHazards_EDITORIAL.png",
+                 "Figure3_D_RateAndDevelopment_EDITORIAL.png"):
+        shutil.copyfile(SRCFIG/name, figs/name)
+        assert sha(SRCFIG/name)==sha(figs/name)
     plots = [figs / "Figure1_Primary_Acoustic_Interactions.png",
              figs / "Figure2_VegetationAndPredatorHazards_EDITORIAL.png",
              figs / "Figure3_D_RateAndDevelopment_EDITORIAL.png"]
@@ -301,15 +328,17 @@ def build():
         "Awaiting all coauthors' explicit approval, permissions and actual project DOI. "
         "Never treated as journal submission.\n",
         encoding="utf-8")
-    files=[MAIN,SI,REFS,BIB,NOVELTY,COVER,TITLE]+ADMIN
+    files=[MAIN,SI,REFS,BIB,NOVELTY,TIMING_AUDIT,COVER,TITLE]+ADMIN
     receipt={
         "status":"CD_MACRO_MECHANISM_AUTHOR_REVIEW_ONLY",
         "abstract_words":aw,"scientific_main_words":mw,
         "supplementary_figures":len(list(figs.glob("Supplementary_Figure_S*.png"))),"main_figures":3,"SI_sections":22,
-        "literature_registry_entries":38,
-        "main_manuscript_references_including_USGS_builder":39,
+        "literature_registry_entries":44,
+        "main_manuscript_references_including_USGS_builder":45,
         "research_audit_only_reference_entries":0,
         "primary_literature_audit_included":True,
+        "developmental_timing_primary_literature_audit_included":True,
+        "figure3_compatibility_intervals_from_S8":True,
         "primary_figure_1_and_archived_figure_2_match_source":True,
         "main_figures_embedded_in_word":3,
         "original_R4_supplementary_figure_bytes_unchanged":True,

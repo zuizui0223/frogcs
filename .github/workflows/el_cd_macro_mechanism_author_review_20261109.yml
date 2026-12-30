@@ -1,13 +1,15 @@
-name: EL C macro observation D stage-foodweb mechanisms (authors only)
+name: Frogcs research manuscript and source QA
 
 on:
   push:
-    branches: [editorial/ecology-letters-cd-breeding-proxy-20261109, editorial/chorus-vegetation-revision-20261109, editorial/el-primary-literature-novelty-20261109, editorial/el-title-general-20261202]
+    branches: [editorial/ecology-letters-cd-breeding-proxy-20261109, editorial/chorus-vegetation-revision-20261109, editorial/el-primary-literature-novelty-20261109, editorial/el-title-general-20261202, editorial/enmeval-lq-cbi-20261228]
     paths:
       - 'editorial/MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md'
       - 'editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md'
       - 'editorial/REFERENCES_R1_R4_P1_G6_2026-11-06.*'
       - 'editorial/EL_PRIMARY_LITERATURE_AND_NOVELTY_AUDIT_2026-11-09.md'
+      - 'editorial/DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md'
+      - 'editorial/figures/Figure[123]*.png'
       - 'research/scripts/build_bcd_editorial_figures_20261108.py'
       - 'submission/ecology_letters_20261108/build_editorial_bundle.py'
       - 'submission/ecology_letters_20261108/build_supplement_word.py'
@@ -76,9 +78,10 @@ jobs:
           assert a['status']=='CD_MACRO_MECHANISM_AUTHOR_REVIEW_ONLY'
           assert 3000<=a['scientific_main_words']<=5000 and a['abstract_words']<=150
           assert a['main_figures']==3 and a['SI_sections']==22 and a['supplementary_figures']==12
-          assert a['literature_registry_entries']==38 and a['research_audit_only_reference_entries']==0
-          assert a['main_manuscript_references_including_USGS_builder']==39
+          assert a['literature_registry_entries']==44 and a['research_audit_only_reference_entries']==0
+          assert a['main_manuscript_references_including_USGS_builder']==45
           assert a['primary_literature_audit_included'] is True
+          assert a['developmental_timing_primary_literature_audit_included'] and a['figure3_compatibility_intervals_from_S8']
           assert (root/'_cd_review_bundle/PRIMARY_LITERATURE_NOVELTY_AUDIT_20261109.md').is_file()
           assert (root/'_cd_review_bundle/VERIFIED_REFERENCES_20261109.bib').is_file()
           depo=json.loads((root/'_cd_review_bundle/DOI_ARCHIVE_INPUT_AVAILABILITY_RECEIPT.json').read_text())
@@ -114,7 +117,16 @@ jobs:
       - name: Archive coauthor-only Word, SI and 3 C/D figures
         uses: actions/upload-artifact@v4
         with:
-          name: frogcs-EL-CD-macro-stage-model-proxy-not-birth-20261109
-          path: submission/ecology_letters_20261108/_cd_review_bundle/
+          name: frogcs-manuscript-20261230
+          path: |
+            submission/ecology_letters_20261108/_cd_review_bundle/Letter_CD_MAIN_AUTHOR_REVIEW.docx
+            submission/ecology_letters_20261108/_cd_review_bundle/Letter_CD_SI_S1_S22_AUTHOR_REVIEW.docx
+            submission/ecology_letters_20261108/_cd_review_bundle/Letter_CD_MAIN_AUTHOR_REVIEW.md
+            submission/ecology_letters_20261108/_cd_review_bundle/Letter_CD_SI_S1_S22_AUTHOR_REVIEW.md
+            submission/ecology_letters_20261108/_cd_review_bundle/figures/
+            submission/ecology_letters_20261108/_cd_review_bundle/VERIFIED_REFERENCES_20261109.bib
+            submission/ecology_letters_20261108/_cd_review_bundle/DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md
+            submission/ecology_letters_20261108/_cd_review_bundle/CD_AUTHOR_REVIEW_SOURCE_QA.json
+            submission/ecology_letters_20261108/_cd_review_bundle/ORIGINAL_44_CLAIM_QA.json
           retention-days: 30
           if-no-files-found: error

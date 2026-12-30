@@ -12,9 +12,9 @@
 
 **Corresponding author name, postal address, telephone, fax if applicable and email:** [VERIFY]
 
-**Abstract:** 147 words
+**Abstract:** 138 words
 
-**Scientific body:** 4,499 words (Introduction through Conclusion, including subsection headings)
+**Scientific body:** 4,877 words (Introduction through Conclusion, including subsection headings)
 
 **Main figures:** 3
 
@@ -24,7 +24,7 @@
 
 **Supporting Information:** Supplementary Methods S1–S22 and 12 supplementary figures
 
-**References:** 39 (main text and Supporting Information combined)
+**References:** 45 (main text and Supporting Information combined)
 
 **Keywords:** amphibian calling; caudate guild; dragonfly larvae; conditional associations; ontogeny; vegetation refuge; stage-structured food webs; finite-population persistence
 

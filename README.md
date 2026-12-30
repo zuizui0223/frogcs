@@ -6,7 +6,9 @@
 
 **Relative developmental timing can reverse the demographic effects of habitat-mediated predation**
 
-- [研究原稿・図表のドラフト](editorial/)
+- [研究原稿（2026年12月30日改訂）](editorial/MAIN_TEXT_CD_ECOLOGY_LETTERS_2026-11-09.md)
+- [主図1：広域の交互作用](editorial/figures/Figure1_Primary_Acoustic_Interactions.png)・[主図2：植生の二機能](editorial/figures/Figure2_VegetationAndPredatorHazards_EDITORIAL.png)・[主図3：発育時期と個体群量](editorial/figures/Figure3_D_RateAndDevelopment_EDITORIAL.png)
+- [発育時期の一次文献・根拠の照合](editorial/DEVELOPMENTAL_TIMING_REFERENCE_AUDIT_2026-12-30.md)
 - [補足方法と解析結果](editorial/SUPPLEMENTARY_METHODS_AND_EVIDENCE_R1_R4_2026-11-05.md)
 - [一次文献とデータ・コードの出典](editorial/DATA_CODE_AND_REFERENCE_PROVENANCE_2026-11-06.md)
 - [再現コード・研究資料の案内](research/README.md)
